@@ -1,0 +1,168 @@
+(() => {
+  'use strict';
+  const flow = window.ARVI_FLOW;
+  const screens = new Map(flow.screens.map(screen => [screen.id, screen]));
+  const app = document.getElementById('app');
+  const status = document.getElementById('preview-status');
+  let current, statusTimer;
+  let version = 0;
+  let navigating = false;
+  let cameraStream;
+  let cameraRequest = 0;
+  let modelLife;
+  const loaded = new Map();
+  const asset = path => `assets/${path}.png?v=botones2026c`;
+  function preload(path) {
+    if (!path) return Promise.resolve();
+    if (!loaded.has(path)) loaded.set(path, new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => { loaded.delete(path); reject(new Error(`No se pudo cargar ${path}`)); };
+      img.src = asset(path);
+    }));
+    return loaded.get(path);
+  }
+  function stopCamera() {
+    cameraRequest++;
+    cameraStream?.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  async function startCamera(video, notice) {
+    const request = ++cameraRequest;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } }, audio: false
+      });
+      if (request !== cameraRequest || !video.isConnected) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      cameraStream = stream;
+      video.srcObject = stream;
+      await video.play();
+      notice.hidden = true;
+    } catch {
+      if (request !== cameraRequest) return;
+      stopCamera();
+      notice.textContent = 'Cámara no disponible. Revisa el permiso de cámara del navegador.';
+      notice.hidden = false;
+    }
+  }
+  function message(text) {
+    clearTimeout(statusTimer);
+    status.textContent = text; status.hidden = false;
+    statusTimer = setTimeout(() => { status.hidden = true; }, 4200);
+  }
+  function rect(element, bounds, width = flow.width, height = flow.height) {
+    const [x,y,w,h] = bounds;
+    Object.assign(element.style, {left:`${100*x/width}%`,top:`${100*y/height}%`,width:`${100*w/width}%`,height:`${100*h/height}%`});
+  }
+  function wirePress(button) {
+    let pointerId = null, downAt = 0, releaseTimer, key = null;
+    const press = () => { clearTimeout(releaseTimer); downAt = performance.now(); button.classList.add('is-pressed'); };
+    const release = (immediate = false) => {
+      clearTimeout(releaseTimer);
+      releaseTimer = setTimeout(() => button.classList.remove('is-pressed'), immediate ? 0 : Math.max(0,90-(performance.now()-downAt)));
+    };
+    button.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
+      pointerId = event.pointerId; press();
+    });
+    const up = event => { if (event.pointerId === pointerId) { pointerId = null; release(event.type === 'pointercancel'); } };
+    const reset = () => { pointerId = null; key = null; release(true); };
+    for (const name of ['pointerup','pointercancel']) window.addEventListener(name,up,{signal:button.lifecycle.signal});
+    window.addEventListener('blur',reset,{signal:button.lifecycle.signal});
+    button.addEventListener('blur',reset);
+    button.addEventListener('keydown', event => {
+      if (event.repeat || ![' ','Enter'].includes(event.key)) return;
+      key = event.key; press();
+    });
+    button.addEventListener('keyup', event => { if (event.key === key) { key = null; release(); } });
+  }
+  function activate(spec) {
+    app.dispatchEvent(new CustomEvent(`arvi:${spec.action}`,{bubbles:true,detail:{screen:current.id,entity:current.entity,button:spec.id,media:spec.media}}));
+    if (spec.action === 'media') { message('Vista previa: este video o animación está pendiente de su archivo.'); return; }
+    if (spec.action === 'gallery') { message('Vista previa: falta recibir las fotos 2 y 3 de esta galería.'); return; }
+    if (!spec.target || navigating) return;
+    navigating = true;
+    setTimeout(() => show(spec.target,true),100);
+  }
+  async function show(id,push = false) {
+    const screen = screens.get(id);
+    if (!screen) return;
+    const token = ++version;
+    app.setAttribute('aria-busy','true');
+    try {
+      await Promise.all([preload(screen.background),preload(screen.overlay),...screen.buttons.filter(b=>b.art).map(b=>preload(b.art))]);
+      if (token !== version) return;
+      for (const old of app.querySelectorAll('button')) old.lifecycle.abort();
+      const fragment = document.createDocumentFragment();
+      let video, cameraNotice;
+      if (screen.overlay) {
+        video = document.createElement('video');
+        Object.assign(video,{className:'scan-camera',muted:true,playsInline:true,autoplay:true});
+        cameraNotice = document.createElement('p');
+        cameraNotice.className = 'camera-notice';
+        cameraNotice.setAttribute('role','status');
+        cameraNotice.textContent = 'Activando cámara…';
+        fragment.append(video,cameraNotice);
+      }
+      if (screen.overlay || screen.background) {
+        const background = document.createElement('img');
+        Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
+        fragment.append(background);
+      }
+      for (const spec of screen.buttons) {
+        const button = document.createElement('button');
+        Object.assign(button,{type:'button',id:spec.id,className:`art-button ${spec.animateScale ? 'scale-button' : ''} shape-${spec.shape}`});
+        button.setAttribute('aria-label',spec.label);
+        button.dataset.target = spec.target; button.dataset.action = spec.action;
+        button.lifecycle = new AbortController();
+        rect(button,spec.bounds);
+        if (spec.art) {
+          const image = document.createElement('img');
+          Object.assign(image,{src:asset(spec.art),alt:'',draggable:false,className:'button-art'});
+          const [x,y,w,h] = spec.visualBounds;
+          rect(image,[x-spec.bounds[0],y-spec.bounds[1],w,h],spec.bounds[2],spec.bounds[3]);
+          button.append(image);
+        }
+        wirePress(button);
+        button.addEventListener('click',()=>activate(spec));
+        fragment.append(button);
+      }
+      stopCamera();
+      modelLife?.abort();
+      app.replaceChildren(fragment); current = screen;
+      if (video) startCamera(video,cameraNotice);
+      if (screen.live3d) {
+        modelLife = new AbortController();
+        const signal = modelLife.signal;
+        import('./silletera-3d.js?v=11').then(module => {
+          if (!signal.aborted) module.mountCharacter(app,signal,screen.entity);
+        }).catch(()=>message('No se pudo cargar el visor 3D.'));
+      }
+      app.dataset.screen = screen.id;
+      app.dataset.live3d = screen.live3d ? 'true' : 'false';
+      app.setAttribute('aria-label',screen.title); app.setAttribute('aria-busy','false');
+      document.title = `Arví RA · ${screen.title}`;
+      status.hidden = true;
+      if (push) history.pushState({screen:id},'',`#${id}`);
+      for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});
+    } catch (error) {
+      if (token === version) { app.setAttribute('aria-busy','false'); message(error.message); }
+    } finally { if (token === version) navigating = false; }
+  }
+  window.addEventListener('pagehide',()=>{stopCamera();modelLife?.abort();});
+  window.addEventListener('pageshow',event=>{ if (event.persisted && current?.overlay) show(current.id); });
+  window.addEventListener('popstate',()=>show(location.hash.slice(1)||flow.start));
+  window.addEventListener('keydown',event=>{
+    if (event.key === 'Escape' && current?.back && !navigating) { event.preventDefault(); show(current.back,true); }
+  });
+  window.addEventListener('arvi-preview:recognize',()=>{
+    const target = current?.buttons.find(button=>button.action==='recognize');
+    if (target) activate(target);
+  });
+  show(screens.has(location.hash.slice(1)) ? location.hash.slice(1) : flow.start);
+})();

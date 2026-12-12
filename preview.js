@@ -139,7 +139,7 @@
       if (screen.live3d) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=12').then(module => {
+        import('./silletera-3d.js?v=13').then(module => {
           if (!signal.aborted) module.mountCharacter(app,signal,screen.entity);
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }

@@ -7,7 +7,7 @@ const characters = {
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb', distance: 2.16 },
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb' },
-  olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=2', distance: 2.16 }
+  olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=3', distance: 2.16 }
 };
 const sources = new Map();
 function loadModel(file) {

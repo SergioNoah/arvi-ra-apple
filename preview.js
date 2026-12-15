@@ -175,7 +175,7 @@
       navigating=false;
       if(!ok || active!==surface) return;
     }
-    if ((current.id === 's21' && spec.media === 'olinguito-animacion') || (current.id === 's06' && spec.media === 'aguapanela-animacion') || (current.id === 's11' && spec.media === 'barranquero-animacion')) {
+    if ((current.id === 's16' && spec.media === 'sietecueros-animacion') || (current.id === 's21' && spec.media === 'olinguito-animacion') || (current.id === 's06' && spec.media === 'aguapanela-animacion') || (current.id === 's11' && spec.media === 'barranquero-animacion')) {
       if (!app.dispatchEvent(new CustomEvent('arvi:walk', {cancelable:true}))) return;
       message('Espera a que cargue el personaje y vuelve a pulsar.');
       return;
@@ -245,7 +245,7 @@
       if (screen.live3d && !surface) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=22').then(module => {
+        import('./silletera-3d.js?v=23').then(module => {
           if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>offerSurface(module,screen,signal));
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }

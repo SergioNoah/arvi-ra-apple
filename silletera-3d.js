@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const characters = {
   silletera: { name: 'Silletera', file: 'silletera.glb' },
-  sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
+  sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb?v=brote1' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb?v=flight1', distance: 2.32 },
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=vuelta2', distance: 2.16 }
@@ -12,9 +12,10 @@ const characters = {
 // Orthographic silhouettes baked in model space. One transparent quad, no shadow pass.
 function contactShadow(parent,entity,floor,signal) {
   const oli=entity==='olinguito';
-  const animated=oli || entity==='aguapanela';
+  const flower=entity==='sietecueros';
+  const animated=flower || oli || entity==='aguapanela';
   const name=entity==='sietecueros'?'amarrabollo':entity;
-  const texture=new THREE.TextureLoader().load('assets/shadows/'+name+'.png?v=2',()=>{
+  const texture=new THREE.TextureLoader().load('assets/shadows/'+name+'.png?v=3',()=>{
     if(!signal.aborted) plane.visible=true;
   });
   texture.generateMipmaps=false;
@@ -51,11 +52,11 @@ function contactShadow(parent,entity,floor,signal) {
         gl_FragColor=vec4(0.,0.,0.,0.30*a);
       }`
   });
-  const size=oli?2.8:animated?2.4:2.1;
+  const size=flower?2.6:oli?2.8:animated?2.4:2.1;
   const plane=new THREE.Mesh(new THREE.PlaneGeometry(size,size),material);
   plane.visible=false;
   plane.rotation.x=-Math.PI/2;
-  plane.position.set(0,floor+0.001,animated&&!oli?0.4:0);
+  plane.position.set(0,floor+0.001,animated&&!oli&&!flower?0.4:0);
   plane.renderOrder=-1;
   parent.add(plane);
   signal.addEventListener('abort',()=>{
@@ -67,8 +68,8 @@ function contactShadow(parent,entity,floor,signal) {
   if(!animated) return;
   return (idle,walk)=>{
     const stepping=walk?.isRunning();
-    const first=oli?80:72, start=stepping?first:0, count=stepping?(oli?160:180):first;
-    const cursor=((stepping?walk:idle)?.time||0)*(oli?8:12);
+    const first=oli?80:72, start=stepping?first:0, count=stepping?(flower?144:oli?160:180):first;
+    const cursor=((stepping?walk:idle)?.time||0)*(flower?6:oli?8:12);
     const i=Math.floor(cursor)%count;
     frames.set(start+i,start+(i+1)%count,cursor%1);
   };
@@ -167,8 +168,8 @@ export async function mountCharacter(container, signal, entity) {
     if (idle) {
       mixer = new THREE.AnimationMixer(model);
       rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
-      const clip = gltf.animations.find(a => a.name === (entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
-      if (clip && ['s06','s11','s21'].includes(container.dataset.screen)) {
+      const clip = gltf.animations.find(a => a.name === (entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
+      if (clip && ['s06','s11','s16','s21'].includes(container.dataset.screen)) {
         walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
         container.addEventListener('arvi:walk', event => {
           event.preventDefault();
@@ -206,6 +207,7 @@ export async function mountCharacter(container, signal, entity) {
     const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 25);
     camera.position.set(0, 0.78, distance);
     if (entity === 'aguapanela') camera.position.set(0, 1.22, 1.65);
+    if (entity==='sietecueros') camera.position.set(0,1.08,2.22);
     if (entity==='olinguito') camera.position.set(0,1.52,2.23);
     controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, entity==='barranquero'?0.58:entity==='olinguito'?0.31:0.5, 0);
@@ -308,7 +310,7 @@ export async function startSurface(app, entity, onEnd) {
     scene.add(stage, light,new THREE.HemisphereLight(0xffffff,0x38553e,2.4));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const idle=gltf.animations.find(a=>a.name==='Idle');
-    const clip=gltf.animations.find(a=>a.name===(entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
+    const clip=gltf.animations.find(a=>a.name===(entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
     if (idle && clip) {
       mixer=new THREE.AnimationMixer(model);
       rest=mixer.clipAction(idle).play();

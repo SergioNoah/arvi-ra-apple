@@ -37,31 +37,15 @@
     };
   }
   const loaded = new Map();
-
-  const asset = path => 'assets/'+path+'.png?v=fichas20261214';
+  const asset = path => `assets/${path}.png?v=botones2026d`;
   function preload(path) {
     if (!path) return Promise.resolve();
-    if (!loaded.has(path)) {
-      const urls = [asset(path)];
-      if (path.startsWith('screens/')) urls.unshift('assets/'+path+'.webp?v=18');
-      const pending = new Promise((resolve,reject)=>{
-        function attempt() {
-          const img = new Image();
-          const timer = setTimeout(()=>img.onerror(),15000);
-          img.onload = ()=>{ clearTimeout(timer); resolve(img.src); };
-          img.onerror = ()=>{
-            clearTimeout(timer);
-            img.onload = img.onerror = null;
-            if (urls.length) return attempt();
-            loaded.delete(path);
-            reject(new Error('No se pudo cargar la pantalla.'));
-          };
-          img.src = urls.shift();
-        }
-        attempt();
-      });
-      loaded.set(path,pending);
-    }
+    if (!loaded.has(path)) loaded.set(path, new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => { loaded.delete(path); reject(new Error(`No se pudo cargar ${path}`)); };
+      img.src = asset(path);
+    }));
     return loaded.get(path);
   }
   function stopCamera() {
@@ -191,9 +175,9 @@
       navigating=false;
       if(!ok || active!==surface) return;
     }
-    if (current.id === 's06' && spec.media === 'aguapanela-animacion') {
+    if ((current.id === 's06' && spec.media === 'aguapanela-animacion') || (current.id === 's11' && spec.media === 'barranquero-animacion')) {
       if (!app.dispatchEvent(new CustomEvent('arvi:walk', {cancelable:true}))) return;
-      message('Espera a que cargue Aguapanela y vuelve a pulsar.');
+      message('Espera a que cargue el personaje y vuelve a pulsar.');
       return;
     }
     app.dispatchEvent(new CustomEvent(`arvi:${spec.action}`,{bubbles:true,detail:{screen:current.id,entity:current.entity,button:spec.id,media:spec.media}}));
@@ -213,12 +197,7 @@
     const token = ++version;
     app.setAttribute('aria-busy','true');
     try {
-      clearTimeout(statusTimer);
-      statusTimer = setTimeout(()=>{
-        status.textContent='Cargando…';
-        status.hidden=false;
-      },400);
-      const [backgroundUrl] = await Promise.all([preload(screen.overlay || screen.background),...screen.buttons.filter(b=>b.art).map(b=>preload(b.art))]);
+      await Promise.all([preload(screen.background),preload(screen.overlay),...screen.buttons.filter(b=>b.art).map(b=>preload(b.art))]);
       if (token !== version) return;
       for (const old of app.querySelectorAll('button')) old.lifecycle.abort();
       const fragment = document.createDocumentFragment();
@@ -234,7 +213,7 @@
       }
       if (screen.overlay || screen.background) {
         const background = document.createElement('img');
-        Object.assign(background,{className:'background',alt:screen.title,src:backgroundUrl,draggable:false});
+        Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
       }
       for (const spec of screen.buttons) {
@@ -266,7 +245,7 @@
       if (screen.live3d && !surface) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=18').then(module => {
+        import('./silletera-3d.js?v=19').then(module => {
           if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>offerSurface(module,screen,signal));
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }
@@ -274,19 +253,11 @@
       app.dataset.live3d = screen.live3d ? 'true' : 'false';
       app.setAttribute('aria-label',screen.title); app.setAttribute('aria-busy','false');
       document.title = `Arví RA · ${screen.title}`;
-      clearTimeout(statusTimer);
       status.hidden = true;
       if (push) history.pushState({screen:id},'',`#${id}`);
       for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});
     } catch (error) {
-      if (token === version) { app.setAttribute('aria-busy','false'); clearTimeout(statusTimer);
-        status.textContent='No se pudo cargar la pantalla. ';
-        const retry=document.createElement('button');
-        retry.textContent='Reintentar';
-        retry.style.pointerEvents='auto';
-        retry.onclick=()=>{status.hidden=true;show(id,push);};
-        status.append(retry);
-        status.hidden=false; }
+      if (token === version) { app.setAttribute('aria-busy','false'); message(error.message); }
     } finally { if (token === version) navigating = false; }
   }
   window.addEventListener('pagehide',()=>{stopCamera();modelLife?.abort();});

@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const characters = {
   silletera: { name: 'Silletera', file: 'silletera.glb' },
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
-  barranquero: { name: 'Barranquero', file: 'barranquero.glb', distance: 2.16 },
+  barranquero: { name: 'Barranquero', file: 'barranquero.glb?v=flight1', distance: 2.32 },
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=4', distance: 2.16 }
 };
@@ -100,6 +100,15 @@ function pinch(target, entity, signal, apply, enabled=()=>true) {
   for(const event of ['pointerup','pointercancel'])target.addEventListener(event,end,opts);
   window.addEventListener('resize',()=>{touches.clear();start=0;},opts);
 }
+// The two bird meshes use different skeletons but share the same perch.
+function birdVisibility(model,entity) {
+  if(entity!=='barranquero') return;
+  const idle=model.getObjectByName('IdleBird'), flight=model.getObjectByName('AleteoBird');
+  return action=>{
+    flight.visible=!!action?.isRunning();
+    idle.visible=!flight.visible;
+  };
+}
 const sources = new Map();
 function loadModel(file) {
   if (!sources.has(file)) {
@@ -144,8 +153,8 @@ export async function mountCharacter(container, signal, entity) {
     if (idle) {
       mixer = new THREE.AnimationMixer(model);
       rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
-      const clip = gltf.animations.find(a => a.name === 'Caminata');
-      if (clip && container.dataset.screen === 's06') {
+      const clip = gltf.animations.find(a => a.name === (entity==='barranquero'?'Aleteo':'Caminata'));
+      if (clip && ['s06','s11'].includes(container.dataset.screen)) {
         walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
         container.addEventListener('arvi:walk', event => {
           event.preventDefault();
@@ -166,6 +175,7 @@ export async function mountCharacter(container, signal, entity) {
     offset.position.y=-0.5;
     offset.add(model);
     const floor={aguapanela:0.3358,barranquero:0.1209,olinguito:0.2914}[entity]??0;
+    const showBird=birdVisibility(model,entity);
     const syncShadow=contactShadow(offset,entity,floor,signal);
     pivot.add(offset);
     scene.add(pivot);
@@ -186,7 +196,7 @@ export async function mountCharacter(container, signal, entity) {
     camera.position.set(0, 0.78, distance);
     if (entity === 'aguapanela') camera.position.set(0, 1.22, 1.65);
     controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.5, 0);
+    controls.target.set(0, entity==='barranquero'?0.58:0.5, 0);
     controls.enableDamping = true;
     controls.enablePan = false;
     controls.touches.TWO = null;
@@ -212,6 +222,7 @@ export async function mountCharacter(container, signal, entity) {
       controls.update();
       const now = performance.now();
       mixer?.update((now - lastTime) / 1000);
+      showBird?.(walk);
       syncShadow?.(rest,walk);
       // Follow part of the forward movement while preserving the user's orbit.
       if (root && mixer) {
@@ -276,6 +287,7 @@ export async function startSurface(app, entity, onEnd) {
     base.position.y=-bounds.min.y;
     base.add(model);
     stage.add(base);
+    const showBird=birdVisibility(model,entity);
     const syncShadow=contactShadow(stage,entity,0,life.signal);
     pinch(document.body,entity,life.signal,value=>stage.scale.setScalar(0.35*value),()=>mode!=='info');
     stage.visible=false;
@@ -284,7 +296,7 @@ export async function startSurface(app, entity, onEnd) {
     scene.add(stage, light,new THREE.HemisphereLight(0xffffff,0x38553e,2.4));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const idle=gltf.animations.find(a=>a.name==='Idle');
-    const clip=gltf.animations.find(a=>a.name==='Caminata');
+    const clip=gltf.animations.find(a=>a.name===(entity==='barranquero'?'Aleteo':'Caminata'));
     if (idle && clip) {
       mixer=new THREE.AnimationMixer(model);
       rest=mixer.clipAction(idle).play();
@@ -343,6 +355,7 @@ export async function startSurface(app, entity, onEnd) {
         }
       }
       if(last) mixer?.update((time-last)/1000);
+      showBird?.(walk);
       syncShadow?.(rest,walk);
       last=time;
       renderer.render(scene,camera);

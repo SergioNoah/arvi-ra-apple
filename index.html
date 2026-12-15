@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#002d1d">
   <title>Arví RA · Inicio</title>
-  <link rel="stylesheet" href="preview.css?v=12">
+  <link rel="stylesheet" href="preview.css?v=13">
   <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
   <script src="assets/flow.js?v=11" defer></script>
   <script src="portrait.js?v=1" defer></script>
-  <script src="preview.js?v=36" defer></script>
+  <script src="preview.js?v=37" defer></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="clear-panel" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 6 0 0 -1.25"/>
+    </filter>
+  </svg>
   <main id="app" class="artboard" aria-label="Arví RA" aria-busy="true"></main>
   <p id="preview-status" class="preview-status" role="status" aria-live="polite" hidden></p>
 </body>

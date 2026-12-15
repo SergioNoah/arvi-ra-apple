@@ -40,7 +40,7 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 
 .artboard.portrait {width:100%;height:100%;aspect-ratio:auto;overflow:hidden;}
 .portrait .background {display:none;}
-.portrait .slices {position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent var(--panel,100%),#082e1f var(--panel,100%));}
+.portrait .slices {position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent var(--panel,0%),#082e1f var(--panel,0%));}
 .portrait .slices div {position:absolute;background-repeat:no-repeat;}
 .portrait[data-kind=info] .slices div:first-child {border-radius:5vw;box-shadow:0 0 0 2px #cafa29;}
 .portrait .button-art {inset:0!important;width:100%!important;height:100%!important;object-fit:contain;}
@@ -58,6 +58,27 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait[data-kind=menu] .button-art {object-fit:fill;border-radius:14%;}
 .portrait[data-kind=menu] .shape-card .button-art {height:min(16.415vw,12.6dvh)!important;width:min(20.3vw,15.582dvh)!important;left:50%!important;top:50%!important;translate:-50% -50%;}
 .portrait[data-kind=menu] #ir-inicio img {object-fit:contain;}
-.portrait[data-kind=welcome] .slices div:not(:first-child),.portrait[data-kind=home] .slices div:not(:first-child),.portrait[data-kind=menu] .slices div:not(:first-child),.portrait[data-kind=place] .slices div,.portrait[data-kind=scan] .slices div,.portrait[data-kind=view] .slices div {mask-image:linear-gradient(90deg,transparent,#000 1.6%,#000 98.4%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}
 
 .surface-ar .surface-start,.surface-ar .scan-start {display:none;}
+.artboard:not(.portrait)[data-kind=home]::after {
+  content:''; position:absolute; pointer-events:none; left:11%; top:73%; width:16%; height:5%;
+  background:url('assets/screens/home-background.png') 13.095% 71.52% / 625% 5000% no-repeat;
+}
+.portrait .brand img {display:block;width:100%;height:100%;object-fit:contain;}
+.portrait .caption {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  container-type:size;color:white;text-align:center;white-space:nowrap;
+  font:700 1rem "Arial Rounded MT Bold",system-ui,sans-serif;
+}
+.caption span {font-size:min(5.8cqw,32cqh);line-height:1.12;}
+.caption b,.portrait[data-kind=welcome] .caption span:first-child {color:#cefa30;}
+.portrait[data-kind=home] .caption span:first-child {font-size:min(26cqw,65cqh);letter-spacing:-.055em;line-height:1;}
+.portrait[data-kind=home] .caption span:last-child {font-size:min(9cqw,22cqh);}
+.portrait[data-kind=welcome] .caption span:nth-child(2) {font-size:min(9cqw,38cqh);}
+.portrait[data-kind=welcome] .caption span:last-child {font-size:min(4.9cqw,22cqh);}
+.portrait[data-kind=menu] .caption span {font-size:min(15cqw,75cqh);}
+.portrait[data-kind=menu] .caption:nth-child(2) span {font-size:min(6.5cqw,62cqh);}
+.portrait:is([data-kind=place],[data-kind=scan]) .caption span:first-child {font-size:min(9cqw,41cqh);}
+.portrait:is([data-kind=place],[data-kind=scan]) .caption span:not(:first-child) {font-size:min(3.9cqw,23cqh);}
+.portrait[data-kind=view] .caption span {font-size:min(5.4cqw,70cqh);}
+.portrait[data-kind=info] .slices div:nth-child(2) {filter:url(#clear-panel);}

@@ -128,6 +128,19 @@
   }
   const portraitLayouts = window.ARVI_PORTRAIT;
   portraitLayouts.place.buttons.push({id:'escanear',box:[76,5,43,7]});
+  function portraitContent(){
+    const logo={logo:true};
+    const name=current.title.replace(/^(Ubica|Enfoca) a /,'');
+    switch(current.type){
+      case 'home': return [null,logo,['Arví RA','El mural cobra vida'],[]];
+      case 'welcome': return [null,['Realidad aumentada','El mural cobra vida','Descubre cinco historias del territorio'],logo];
+      case 'menu': return [null,[current.title],...portraitLayouts.menu.buttons.slice(1).map(slot=>[current.buttons.find(b=>b.id===slot.id).label])];
+      case 'scan': return [['Enfoca a '+name,'Apunta a la tarjeta o al mural','y mantén quieto el dispositivo']];
+      case 'place': return [['Ubica a '+name,'Elige un lugar con espacio para moverte alrededor']];
+      case 'view': return [['Muévete alrededor para observarme']];
+      default: return [];
+    }
+  }
   function arrange() {
     if (!current) return;
     const wide = app.clientWidth, tall = app.clientHeight;
@@ -138,6 +151,7 @@
       pieces?.remove();
       for (const spec of current.buttons) {
         const button = app.querySelector('#'+spec.id);
+        button.querySelector("img")?.style.removeProperty("clip-path");
         rect(button,spec.bounds);
       }
       return;
@@ -163,9 +177,30 @@
       pieces=document.createElement('div');
       pieces.className='slices';
 
-      layout.parts.forEach(()=>{
-        const tile=document.createElement('div');
-        tile.style.backgroundImage='url("'+artwork.src+'")';
+      const content=portraitContent();
+      layout.parts.forEach((_,i)=>{
+        const tile=document.createElement('div'), lines=content[i];
+        if(!lines) tile.style.backgroundImage='url("'+artwork.src+'")';
+        else if(lines.logo){
+          tile.className='brand';
+          const logo=new Image();
+          logo.src='assets/logo-arvi.png';
+          logo.alt='Parque Arví Corporación';
+          tile.append(logo);
+        } else {
+          tile.className='caption';
+          for(const line of lines){
+            const row=document.createElement('span');
+            row.textContent=line;
+            if(line==='Arví RA'){
+              row.textContent='Arví';
+              const accent=document.createElement('b');
+              accent.textContent='RA';
+              row.append(accent);
+            }
+            tile.append(row);
+          }
+        }
         pieces.append(tile);
       });
       app.append(pieces);
@@ -183,6 +218,11 @@
         const card=fitBox(layout.buttons[index-1].box);
         bw=Math.min(22,bw*Math.max(1,520/wide));
         cy=card[1]+Math.min(card[3]/2,card[2]/2*wide*224/(277*tall))+2*introScale;
+      }
+      const tile=pieces.children[index];
+      if(tile.className){
+        rect(tile,[cx-bw/2,cy-bh/2,bw,bh],100,100);
+        return;
       }
       const target=bw*wide/(bh*tall);
       const ratio=w/h;
@@ -206,7 +246,16 @@
     for(const {id,box} of layout.buttons){
       const [cx,cy,w,h]=fitBox(box);
       const button=app.querySelector('#'+id);
-      if(button) rect(button,[cx-w/2,cy-h/2,w,h],100,100);
+      if(!button) continue;
+      rect(button,[cx-w/2,cy-h/2,w,h],100,100);
+      // Clip the outer corners of the supplied pill artwork after object-fit.
+      const img=button.querySelector('img');
+      if(img && button.classList.contains('shape-pill')){
+        const [, ,aw,ah]=current.buttons.find(b=>b.id===id).visualBounds;
+        const width=w*wide/100,height=h*tall/100;
+        const fit=Math.min(width/aw,height/ah);
+        img.style.clipPath='inset('+Math.max(0,(height-ah*fit)/2)+'px '+Math.max(0,(width-aw*fit)/2)+'px round 999px)';
+      }
     }
   }
   function orient(){

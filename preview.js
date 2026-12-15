@@ -2,12 +2,20 @@
   'use strict';
   const flow = window.ARVI_FLOW;
   const screens = new Map(flow.screens.map(screen => [screen.id, screen]));
+  const forEntity=(entity,type)=>flow.screens.find(s=>s.entity===entity && s.type===type);
+  // All menus, including Explorar otro, open the camera-free viewer.
+  for(const menu of flow.screens.filter(s=>s.type==='menu')){
+    for(const b of menu.buttons){
+      const scan=screens.get(b.target);
+      if(scan?.type==='scan') b.target=forEntity(scan.entity,'view').id;
+    }
+  }
   const app = document.getElementById('app');
   const status = document.getElementById('preview-status');
   let current, statusTimer;
   let version = 0;
   let navigating = false;
-  let cameraStream;
+  let cameraStream, cameraDenied=false;
   let cameraRequest = 0;
   let modelLife, surface, starting=false;
   async function offerSurface(module,screen,signal){
@@ -57,8 +65,8 @@
   async function startCamera(video, notice) {
     const request = ++cameraRequest;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
-      const stream = await navigator.mediaDevices.getUserMedia({
+      if (cameraDenied || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
+      const stream = cameraStream?.active ? cameraStream : await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: 'environment' } }, audio: false
       });
       if (request !== cameraRequest || !video.isConnected) {
@@ -71,6 +79,7 @@
       notice.hidden = true;
     } catch {
       if (request !== cameraRequest) return;
+      cameraDenied=true;
       stopCamera();
       notice.textContent = 'Cámara no disponible. Revisa el permiso de cámara del navegador.';
       notice.hidden = false;
@@ -188,21 +197,31 @@
     setTimeout(() => show(spec.target,true),100);
   }
   async function show(id,push = false) {
-    const screen = screens.get(id);
+    let screen = screens.get(id);
     if (!screen) return;
     if (surface && !surface.placed && screen.entity===surface.entity && ['view','info'].includes(screen.type)) {
       const place=flow.screens.find(s=>s.entity===screen.entity && s.type==='place');
       if(place){ history.replaceState({screen:place.id},'','#'+place.id); return show(place.id); }
     }
+    const preview=screen.type==='view' && !(push
+      ? current?.entity===screen.entity && (current.type==='place'||(current.type==='info' && current.tracked))
+      : history.state?.tracked || surface?.placed);
+    const tracked=!preview && (screen.type==='view'||(screen.type==='info' && (push ? current?.tracked : history.state?.tracked)));
+    if(preview){
+      const scan=forEntity(screen.entity,'scan');
+      screen={...screen,back:scan.back,buttons:screen.buttons.map(b=>b.id==='reubicar'
+        ? {...b,label:'Escanear',art:null,target:scan.id,scan:true} : b)};
+    }
+    if(tracked) screen={...screen,tracked:true};
     const token = ++version;
     app.setAttribute('aria-busy','true');
     try {
       await Promise.all([preload(screen.background),preload(screen.overlay),...screen.buttons.filter(b=>b.art).map(b=>preload(b.art))]);
       if (token !== version) return;
-      for (const old of app.querySelectorAll('button')) old.lifecycle.abort();
+      for (const old of app.querySelectorAll('button')) old.lifecycle?.abort();
       const fragment = document.createDocumentFragment();
       let video, cameraNotice;
-      if (screen.overlay) {
+      if (screen.overlay && !preview) {
         video = document.createElement('video');
         Object.assign(video,{className:'scan-camera',muted:true,playsInline:true,autoplay:true});
         cameraNotice = document.createElement('p');
@@ -230,13 +249,20 @@
           rect(image,[x-spec.bounds[0],y-spec.bounds[1],w,h],spec.bounds[2],spec.bounds[3]);
           button.append(image);
         }
+        if(spec.scan){
+          button.classList.add('scan-start');
+          button.textContent='Escanear';
+        }
         wirePress(button);
         button.addEventListener('click',()=>activate(spec));
         fragment.append(button);
       }
-      stopCamera();
+      if(!video || surface || current?.entity!==screen.entity || screen.type==='scan'){
+        stopCamera();
+        if(!tracked || screen.type==='scan') cameraDenied=false;
+      }
       modelLife?.abort();
-      app.replaceChildren(fragment); current = screen; app.dataset.kind=screen.type; orient();
+      app.classList.toggle('idle-preview',preview); app.replaceChildren(fragment); current = screen; app.dataset.kind=screen.type; orient();
       if(surface && (surface.entity!==screen.entity || !['place','view','info'].includes(screen.type))){
         const old=surface; surface=null; old.close();
       }
@@ -254,7 +280,7 @@
       app.setAttribute('aria-label',screen.title); app.setAttribute('aria-busy','false');
       document.title = `Arví RA · ${screen.title}`;
       status.hidden = true;
-      if (push) history.pushState({screen:id},'',`#${id}`);
+      if (push) history.pushState({screen:id,tracked:!!tracked},'',`#${id}`);
       for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});
     } catch (error) {
       if (token === version) { app.setAttribute('aria-busy','false'); message(error.message); }

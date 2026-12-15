@@ -25,6 +25,12 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .model-notice { position:absolute;bottom:1%;width:100%;text-align:center;color:white;font:14px sans-serif;pointer-events:none;text-shadow:0 1px 3px black;z-index:1; }
 .scan-camera ~ .background { z-index:2; }
 .art-button { z-index:3; }
+.idle-preview {background:#101816;}
+.idle-preview .background {position:absolute;inset:0;z-index:2;pointer-events:none;}
+.scan-start {display:flex;align-items:center;justify-content:center;gap:.5em;background:#103225;color:white;border:clamp(1px,.13vw,2px) solid #cafa29;font:600 min(2vw,3.2vh) Arial,sans-serif;}
+.scan-start::before {content:"";width:1em;height:1em;background:linear-gradient(currentColor,currentColor) center/72% 10% no-repeat;border:.12em solid currentColor;border-radius:20%;mask:conic-gradient(transparent 24deg,black 24deg 66deg,transparent 66deg 114deg,black 114deg 156deg,transparent 156deg 204deg,black 204deg 246deg,transparent 246deg 294deg,black 294deg 336deg,transparent 336deg),linear-gradient(black,black) center/74% 20% no-repeat;}
+.scan-start:hover,.scan-start.is-pressed {background:#225b38;}
+.portrait .scan-start {font-size:clamp(14px,3.6vw,22px);max-height:6%;}
 .artboard[data-live3d="true"] .camera-notice { display:none; }
 
 html.surface-ar,html.surface-ar body {background: transparent!important;}

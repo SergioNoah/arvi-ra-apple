@@ -59,7 +59,8 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
   .surface-tip,.surface-start {top:clamp(6%,54px,10%);font-size:12px;padding:.5em .85em;}
 }
 
-.portrait #anterior img,.portrait #siguiente img {visibility:hidden;}
+.portrait:not(.gallery-narrow) :is(#anterior,#siguiente) img {visibility:hidden;}
+.portrait.gallery-narrow :is(#anterior,#siguiente) img {clip-path:circle(closest-side);}
 .portrait[data-kind=info] .slices div:nth-child(2) {clip-path:polygon(0 0,100% 0,100% 100%,15% 100%,15% 96%,0 96%);}
 .portrait[data-kind=menu] .button-art {object-fit:fill;border-radius:14%;}
 .portrait[data-kind=menu] .shape-card .button-art {height:min(16.415vw,12.6dvh)!important;width:min(20.3vw,15.582dvh)!important;left:50%!important;top:50%!important;translate:-50% -50%;}
@@ -101,3 +102,11 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 
 .info-strip {position:absolute;pointer-events:none;background-repeat:no-repeat;}
 .portrait .info-strip {display:none;}
+
+.portrait.gallery-narrow[data-kind=info] .slices div:first-child::before,
+.portrait.gallery-narrow[data-kind=info] .slices div:first-child::after {
+  position:absolute; bottom:3%; padding:.35em .8em; border-radius:2em;
+  background:#062519d9; color:white; font:700 clamp(11px,3vw,16px) "Arvi Rounded",sans-serif;
+}
+.portrait.gallery-narrow[data-kind=info] .slices div:first-child::before {content:"Galería";left:4%;}
+.portrait.gallery-narrow[data-kind=info] .slices div:first-child::after {content:"1 / 3";right:4%;}

@@ -178,6 +178,10 @@
       return;
     }
     // Keep the original HUD proportions and reserve more space for the model.
+    const gallery=current.type==='info';
+    const narrow=gallery && wide/tall<0.68;
+    const galleryWidth=Math.min(96,51*1090/850*tall/wide);
+    app.classList.toggle('gallery-narrow',narrow);
     const compact=['place','view','scan'].includes(current.type);
     const scale=compact ? Math.min(0.8,Math.max(0.5,320/wide)) : 1;
     const introScale={home:0.75,welcome:0.72,menu:0.7}[current.type];
@@ -245,13 +249,19 @@
         rect(tile,[cx-bw/2,cy-bh/2,bw,bh],100,100);
         return;
       }
+      if(gallery && index===0){
+        // The exported photo includes navigation and a counter along its edges.
+        if(narrow) [x,y,w,h]=[1432,357,819,740];
+        else { [x,y,w,h]=[1298,347,1090,850]; bw=galleryWidth; }
+      }
       const target=bw*wide/(bh*tall);
       const ratio=w/h;
       if(cover){
         if(ratio>target){
           // Keep the mural portrait and bird in frame on narrow displays.
-          const focus=['welcome','menu'].includes(current.type) ? 0.72 : 0.5;
-          x+=Math.min(w-h*target,w*focus-h*target/2);
+          const focus=gallery ? ({silletera:.22,olinguito:.29,sietecueros:.73}[current.entity] ?? .5)
+            : ['welcome','menu'].includes(current.type) ? 0.72 : 0.5;
+          x+=Math.max(0,Math.min(w-h*target,w*focus-h*target/2));
           w=h*target;
         }
         else {if(current.type!=='home') y+=(h-w/target)/2;h=w/target;}
@@ -266,7 +276,11 @@
       });
     });
     for(const {id,box} of layout.buttons){
-      const [cx,cy,w,h]=fitBox(box);
+      let [cx,cy,w,h]=fitBox(box);
+      if(gallery && !narrow && (id==='anterior'||id==='siguiente')){
+        cx=50+(id==='anterior'?-1:1)*galleryWidth*.435;
+        cy=26;
+      }
       const button=app.querySelector('#'+id);
       if(!button) continue;
       rect(button,[cx-w/2,cy-h/2,w,h],100,100);

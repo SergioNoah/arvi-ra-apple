@@ -124,10 +124,78 @@ function advanceAnimation(mixer,rest,walk,delta) {
   }
 }
 
+// Warm studio lighting. AO is baked offline in GLTFLoader traversal order.
+const strengths={silletera:.35,amarrabollo:.55,aguapanela:.45,barranquero:.45,olinguito:.50};
+const studioVertex = 'attribute float arviAO; varying float occlusion; varying vec2 texCoord;\n' +
+  THREE.ShaderLib.standard.vertexShader.replace('#include <uv_vertex>',
+    'occlusion=arviAO; texCoord=uv;');
+const studioFragment = `
+#include <common>
+#include <color_pars_fragment>
+varying vec3 vViewPosition;
+varying vec3 vNormal;
+varying float occlusion;
+varying vec2 texCoord;
+uniform vec3 tint;
+uniform sampler2D albedo;
+uniform float strength;
+uniform float gloss;
+void main(){
+  vec4 diffuseColor=vec4(tint,1.);
+  #ifdef TEXTURED
+    diffuseColor*=texture2D(albedo,texCoord);
+  #endif
+  #include <color_fragment>
+  vec3 n=normalize(vNormal),v=normalize(vViewPosition);
+  vec3 l=normalize(vec3(-.68,.85,.68));
+  float key=smoothstep(-.35,1.,dot(n,l));
+  float fill=clamp(dot(n,vec3(.85,.3,.4)),0.,1.);
+  float edge=1.-clamp(dot(n,v),0.,1.);
+  float rim=edge*edge*max(0.,dot(n,normalize(vec3(.8,.65,-.55))));
+  vec3 light=vec3(.34,.35,.43)+n.y*.105+fill*.13+key*vec3(.83,.69,.53);
+  float spec=pow(max(0.,dot(n,normalize(v+l))),gloss>.2?55.:12.);
+  vec3 base=sRGBTransferOETF(diffuseColor).rgb;
+  vec3 lit=base*light+spec*gloss+rim*vec3(.55,.37,.18);
+  gl_FragColor=sRGBTransferEOTF(vec4(lit*(1.-strength*occlusion),1.));
+  #include <colorspace_fragment>
+}`;
+function studio(gltf,name,bytes){
+  const parts=[];
+  gltf.scene.traverse(o=>{if(o.isMesh)parts.push(o)});
+  const count=parts.reduce((sum,o)=>sum+o.geometry.attributes.position.count,0);
+  if(bytes?.length!==count){
+    console.warn('AO no disponible para',name);
+    bytes=new Uint8Array(count);
+  }
+  let offset=0;
+  const materials=new Map();
+  for(const o of parts){
+    const end=offset+o.geometry.attributes.position.count;
+    o.geometry.setAttribute('arviAO',new THREE.BufferAttribute(bytes.subarray(offset,end),1,true));
+    offset=end;
+    const m=o.material;
+    if(!materials.has(m)){
+      const gloss=/Eyes/.test(m.name)?.45:m.name==='M_Body'?.095:
+        /Branch|M_Trunk|Fur/.test(m.name)?.015:/M_Barranquero|Amarrabollo/.test(m.name)?.055:.035;
+      materials.set(m,new THREE.ShaderMaterial({
+        name:m.name,side:m.side,vertexColors:m.name==='Silletera_Flor',
+        defines:m.map?{TEXTURED:1}:{},toneMapped:false,
+        uniforms:{tint:{value:m.color},albedo:{value:m.map},strength:{value:strengths[name]},gloss:{value:gloss}},
+        vertexShader:studioVertex,fragmentShader:studioFragment
+      }));
+    }
+    o.material=materials.get(m);
+  }
+  return gltf;
+}
 const sources = new Map();
 function loadModel(file) {
   if (!sources.has(file)) {
-    sources.set(file, new GLTFLoader().loadAsync(`assets/models/${file}`).catch(error => {
+    const name=file.split('.')[0];
+    const ao=fetch(`assets/ao/${name}.bin?v=1`).then(async response=>
+      response.ok ? new Uint8Array(await response.arrayBuffer()) : null).catch(()=>null);
+    sources.set(file, Promise.all([new GLTFLoader().loadAsync(`assets/models/${file}`),ao])
+      .then(([gltf,bytes])=>studio(gltf,name,bytes)).catch(error => {
       sources.delete(file);
       throw error;
     }));
@@ -192,10 +260,6 @@ export async function mountCharacter(container, signal, entity) {
     pivot.add(offset);
     scene.add(pivot);
     pinch(viewport,entity,signal,value=>pivot.scale.setScalar(value));
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x38553e, 2.4));
-    const key = new THREE.DirectionalLight(0xfff5e6, 2.7);
-    key.position.set(-1, 2, 3);
-    scene.add(key);
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -305,10 +369,7 @@ export async function startSurface(app, entity, onEnd) {
     const syncShadow=contactShadow(stage,entity,0,life.signal);
     pinch(document.body,entity,life.signal,value=>stage.scale.setScalar(0.35*value),()=>mode!=='info');
     stage.visible=false;
-    const light=new THREE.DirectionalLight(0xfff5e6,2.7);
-    light.position.set(-1,2,3);
-    scene.add(stage, light,new THREE.HemisphereLight(0xffffff,0x38553e,2.4));
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    scene.add(stage);
     const idle=gltf.animations.find(a=>a.name==='Idle');
     const clip=gltf.animations.find(a=>a.name===(entity==='silletera'?'Ofrenda':entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
     if (idle && clip) {

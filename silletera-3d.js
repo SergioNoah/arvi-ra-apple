@@ -9,6 +9,34 @@ const characters = {
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=4', distance: 2.16 }
 };
+const sizes = new Map();
+function pinch(target, entity, signal, apply, enabled=()=>true) {
+  const touches=new Map();
+  let start=0, initial=1;
+  const size=()=>sizes.get(entity) ?? (entity==='aguapanela'?0.68:1);
+  const distance=()=>{
+    const [a,b]=touches.values();
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  };
+  apply(size());
+  const opts={signal,capture:true};
+  target.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||!enabled()||e.target.closest('button'))return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2){start=distance();initial=size();}
+  },opts);
+  target.addEventListener('pointermove',e=>{
+    if(!touches.has(e.pointerId))return;
+    touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size!==2||!start||!enabled())return;
+    const value=THREE.MathUtils.clamp(initial*distance()/start,0.15,3);
+    sizes.set(entity,value);
+    apply(value);
+  },opts);
+  const end=e=>{touches.delete(e.pointerId);start=0;};
+  for(const event of ['pointerup','pointercancel'])target.addEventListener(event,end,opts);
+  window.addEventListener('resize',()=>{touches.clear();start=0;},opts);
+}
 const sources = new Map();
 function loadModel(file) {
   if (!sources.has(file)) {
@@ -69,7 +97,14 @@ export async function mountCharacter(container, signal, entity) {
       }
     }
     let lastTime = performance.now();
-    scene.add(model);
+    const pivot=new THREE.Group();
+    pivot.position.y=0.5;
+    const offset=new THREE.Group();
+    offset.position.y=-0.5;
+    offset.add(model);
+    pivot.add(offset);
+    scene.add(pivot);
+    pinch(viewport,entity,signal,value=>pivot.scale.setScalar(value));
     scene.add(new THREE.HemisphereLight(0xffffff, 0x38553e, 2.4));
     const key = new THREE.DirectionalLight(0xfff5e6, 2.7);
     key.position.set(-1, 2, 3);
@@ -89,6 +124,7 @@ export async function mountCharacter(container, signal, entity) {
     controls.target.set(0, 0.5, 0);
     controls.enableDamping = true;
     controls.enablePan = false;
+    controls.touches.TWO = null;
     controls.minDistance = 0.65;
     controls.maxDistance = 3;
     controls.minPolarAngle = 0.15;
@@ -99,6 +135,7 @@ export async function mountCharacter(container, signal, entity) {
       if (!width || !height) return;
       renderer.setSize(width, height);
       camera.aspect = width / height;
+      camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(19*Math.PI/180)/Math.min(1,camera.aspect)));
       camera.updateProjectionMatrix();
     };
     resize = new ResizeObserver(fit);
@@ -112,7 +149,7 @@ export async function mountCharacter(container, signal, entity) {
       mixer?.update((now - lastTime) / 1000);
       // Follow part of the forward movement while preserving the user's orbit.
       if (root && mixer) {
-        const next = 0.78 * root.position.z;
+        const next = 0.78 * root.position.z * pivot.scale.x;
         camera.position.z += next - follow;
         controls.target.z += next - follow;
         follow = next;
@@ -173,7 +210,7 @@ export async function startSurface(app, entity, onEnd) {
     base.position.y=-bounds.min.y;
     base.add(model);
     stage.add(base);
-    stage.scale.setScalar(0.35);
+    pinch(document.body,entity,life.signal,value=>stage.scale.setScalar(0.35*value),()=>mode!=='info');
     stage.visible=false;
     const light=new THREE.DirectionalLight(0xfff5e6,2.7);
     light.position.set(-1,2,3);

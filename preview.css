@@ -31,3 +31,26 @@ html.surface-ar,html.surface-ar body {background: transparent!important;}
 .surface-ar video,.surface-ar .camera-notice,.surface-ar .model-viewport {display:none;}
 .surface-tip,.surface-start {position:fixed;z-index:8;left:50%;top:20%;transform:translateX(-50%);background:#03291eef;color:white;font:600 clamp(13px,1.5vw,20px) system-ui;border:1px solid #ccf831;border-radius:2em;text-align:center;padding:.6em 1em;margin:0;width:max-content;max-width:90vw;}
 .surface-start {cursor:pointer;}
+
+.artboard.portrait {width:100%;height:100%;aspect-ratio:auto;overflow:hidden;}
+.portrait .background {display:none;}
+.portrait .slices {position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent var(--panel,100%),#082e1f var(--panel,100%));}
+.portrait .slices div {position:absolute;background-repeat:no-repeat;}
+.portrait[data-kind=info] .slices div:first-child {border-radius:5vw;box-shadow:0 0 0 2px #cafa29;}
+.portrait .button-art {inset:0!important;width:100%!important;height:100%!important;object-fit:contain;}
+.portrait .model-viewport {inset:7% 0 30%;}
+.portrait[data-kind=place] .model-viewport {bottom:26%;}
+.portrait .model-notice {font-size:clamp(11px,3.3vw,16px);}
+.portrait .camera-notice {inset:13% 6% auto;}
+.artboard[data-live3d=true],html.surface-ar body {touch-action:none;}
+@media (orientation:portrait){
+  body {grid-template: minmax(0,1fr) / minmax(0,1fr);}
+  .surface-tip,.surface-start {top:11%;}
+}
+
+.portrait #anterior img,.portrait #siguiente img {visibility:hidden;}
+.portrait[data-kind=info] .slices div:nth-child(2) {clip-path:polygon(0 0,100% 0,100% 100%,15% 100%,15% 96%,0 96%);}
+.portrait[data-kind=menu] .button-art {object-fit:fill;border-radius:14%;}
+.portrait[data-kind=menu] .shape-card .button-art {height:min(23.45vw,18dvh)!important;width:min(29vw,22.26dvh)!important;left:50%!important;top:50%!important;translate:-50% -50%;}
+.portrait[data-kind=menu] #ir-inicio img {object-fit:contain;}
+.portrait[data-kind=welcome] .slices div:not(:first-child),.portrait[data-kind=home] .slices div:not(:first-child),.portrait[data-kind=menu] .slices div:not(:first-child),.portrait[data-kind=place] .slices div,.portrait[data-kind=scan] .slices div,.portrait[data-kind=view] .slices div {mask-image:linear-gradient(90deg,transparent,#000 1.6%,#000 98.4%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}

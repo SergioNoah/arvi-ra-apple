@@ -123,6 +123,65 @@
     });
     button.addEventListener('keyup', event => { if (event.key === key) { key = null; release(); } });
   }
+  const portraitLayouts = window.ARVI_PORTRAIT;
+  function arrange() {
+    if (!current) return;
+    const wide = app.clientWidth, tall = app.clientHeight;
+    const layout = app.classList.contains('portrait') && portraitLayouts[current.type];
+    const artwork = app.querySelector('.background');
+    let pieces = app.querySelector('.slices');
+    if (!layout) {
+      pieces?.remove();
+      for (const spec of current.buttons) {
+        const button = app.querySelector('#'+spec.id);
+        rect(button,spec.bounds);
+      }
+      return;
+    }
+    if (!pieces) {
+      pieces=document.createElement('div');
+      pieces.className='slices';
+      if (layout.panel) pieces.style.setProperty('--panel',layout.panel+'%');
+      layout.parts.forEach(()=>{
+        const tile=document.createElement('div');
+        tile.style.backgroundImage='url("'+artwork.src+'")';
+        pieces.append(tile);
+      });
+      app.append(pieces);
+    }
+    layout.parts.forEach(({src,box,cover},index)=>{
+      let [x,y,w,h]=src;
+      let [cx,cy,bw,bh]=box;
+      if(current.type==='menu' && index>=2){
+        const card=layout.buttons[index-2].box;
+        cy=card[1]+Math.min(9,14.5*wide*224/(277*tall))+2;
+      }
+      const target=bw*wide/(bh*tall);
+      const ratio=w/h;
+      if(cover){
+        if(ratio>target){x+=(w-h*target)/2;w=h*target;}
+        else {y+=(h-w/target)/2;h=w/target;}
+      }
+      const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
+      const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
+      Object.assign(pieces.children[index].style,{
+        left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',
+        backgroundSize:(256000/w)+'% '+(160000/h)+'%',
+        backgroundPosition:(100*x/(2560-w)||0)+'% '+(100*y/(1600-h)||0)+'%'
+      });
+    });
+    for(const {id,box:[cx,cy,w,h]} of layout.buttons){
+      const button=app.querySelector('#'+id);
+      if(button) rect(button,[cx-w/2,cy-h/2,w,h],100,100);
+    }
+  }
+  function orient(){
+    app.classList.toggle('portrait',innerHeight>innerWidth);
+    arrange();
+  }
+  window.addEventListener('resize',orient);
+  new ResizeObserver(arrange).observe(app);
+  orient();
   async function activate(spec) {
     if(starting || navigating) return;
     if(surface && spec.action==='place'){
@@ -198,7 +257,7 @@
       }
       stopCamera();
       modelLife?.abort();
-      app.replaceChildren(fragment); current = screen;
+      app.replaceChildren(fragment); current = screen; app.dataset.kind=screen.type; orient();
       if(surface && (surface.entity!==screen.entity || !['place','view','info'].includes(screen.type))){
         const old=surface; surface=null; old.close();
       }
@@ -207,7 +266,7 @@
       if (screen.live3d && !surface) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=16').then(module => {
+        import('./silletera-3d.js?v=17').then(module => {
           if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>offerSurface(module,screen,signal));
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }

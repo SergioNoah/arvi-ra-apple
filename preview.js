@@ -52,11 +52,11 @@
       if(version!==token && (version!==token+1 || current.id!==place.id)) return;
       if(['NotAllowedError','SecurityError'].includes(error.name)){
         if(current!==menu) history.back();
-        message('Permite la cámara y la realidad aumentada en los permisos del sitio y vuelve a elegir el personaje.');
+        message('Permite la cÃ¡mara y la realidad aumentada en los permisos del sitio y vuelve a elegir el personaje.');
         return;
       }
       await show(place.id,current===menu,true);
-      message('Cámara en modo manual. Sin detección de superficies ni anclaje.');
+      message('CÃ¡mara en modo manual. Sin detecciÃ³n de superficies ni anclaje.');
     } finally {starting=false;}
   }
   const loaded = new Map();
@@ -96,7 +96,7 @@
       if (request !== cameraRequest) return;
       cameraDenied=true;
       stopCamera();
-      notice.textContent = 'Cámara no disponible. Revisa el permiso de cámara del navegador.';
+      notice.textContent = 'CÃ¡mara no disponible. Revisa el permiso de cÃ¡mara del navegador.';
       notice.hidden = false;
     }
   }
@@ -137,16 +137,16 @@
     const logo={logo:true};
     const name=current.title.replace(/^(Ubica|Enfoca) a /,'');
     switch(current.type){
-      case 'home': return [null,logo,['Arví RA','El mural cobra vida'],[]];
+      case 'home': return [null,logo,['ArvÃ­ RA','El mural cobra vida'],[]];
       case 'welcome': return [null,['Realidad aumentada','El mural cobra vida','Descubre cinco historias del territorio'],logo];
       case 'menu': return [null,[current.title],...portraitLayouts.menu.buttons.slice(1).map(slot=>[current.buttons.find(b=>b.id===slot.id).label])];
-      case 'scan': return [['Enfoca a '+name,'Apunta a la tarjeta o al mural','y mantén quieto el dispositivo']];
+      case 'scan': return [['Enfoca a '+name,'Apunta a la tarjeta o al mural','y mantÃ©n quieto el dispositivo']];
       case 'place': return [['Ubica a '+name,'Elige un lugar con espacio para moverte alrededor']];
-      case 'view': return [['Muévete alrededor para observarme']];
+      case 'view': return [['MuÃ©vete alrededor para observarme']];
       default: return [];
     }
   }
-  // Clip bounds in the original 2560 × 1600 artwork. Controls remain separate.
+  // Clip bounds in the original 2560 Ã— 1600 artwork. Controls remain separate.
   const muralClip={src:"assets/mural-v2.mp4",bounds:[0,168,2560,896]};
   const introClips={
     home:{src:'assets/portada-brisa.mp4',bounds:[880,0,1680,1600]},
@@ -189,6 +189,8 @@
       if(introScale){
         if(y<10) return [x,y,w,h];
         if(w===100){
+          // Align both murals below the home control, preserving the full width.
+          if(introClips[current.type]===muralClip) return [50,33,100,46];
           const height=100-(100-h)*introScale;
           return [50,height/2,100,height];
         }
@@ -210,15 +212,15 @@
           tile.className='brand';
           const logo=new Image();
           logo.src='assets/logo-arvi.png';
-          logo.alt='Parque Arví Corporación';
+          logo.alt='Parque ArvÃ­ CorporaciÃ³n';
           tile.append(logo);
         } else {
           tile.className='caption';
           for(const line of lines){
             const row=document.createElement('span');
             row.textContent=line;
-            if(line==='Arví RA'){
-              row.textContent='Arví';
+            if(line==='ArvÃ­ RA'){
+              row.textContent='ArvÃ­';
               const accent=document.createElement('b');
               accent.textContent='RA';
               row.append(accent);
@@ -258,9 +260,8 @@
       const ratio=w/h;
       if(cover){
         if(ratio>target){
-          // Keep the mural portrait and bird in frame on narrow displays.
           const focus=gallery ? ({silletera:.22,olinguito:.29,sietecueros:.73}[current.entity] ?? .5)
-            : ['welcome','menu'].includes(current.type) ? 0.72 : 0.5;
+            : 0.5;
           x+=Math.max(0,Math.min(w-h*target,w*focus-h*target/2));
           w=h*target;
         }
@@ -268,6 +269,7 @@
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
+      if(introClips[current.type]===muralClip && index===0) cy=56-height/2;
       if(introClips[current.type] && index===0) fitMural(x,y,w,h,cy-height/2,height);
       Object.assign(pieces.children[index].style,{
         left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',
@@ -326,8 +328,8 @@
       return;
     }
     app.dispatchEvent(new CustomEvent(`arvi:${spec.action}`,{bubbles:true,detail:{screen:current.id,entity:current.entity,button:spec.id,media:spec.media}}));
-    if (spec.action === 'media') { message('Vista previa: este video o animación está pendiente de su archivo.'); return; }
-    if (spec.action === 'gallery') { message('Vista previa: falta recibir las fotos 2 y 3 de esta galería.'); return; }
+    if (spec.action === 'media') { message('Vista previa: este video o animaciÃ³n estÃ¡ pendiente de su archivo.'); return; }
+    if (spec.action === 'gallery') { message('Vista previa: falta recibir las fotos 2 y 3 de esta galerÃ­a.'); return; }
     if (!spec.target || navigating) return;
     navigating = true;
     setTimeout(() => show(spec.target,true),100);
@@ -365,7 +367,7 @@
         cameraNotice = document.createElement('p');
         cameraNotice.className = 'camera-notice';
         cameraNotice.setAttribute('role','status');
-        cameraNotice.textContent = 'Activando cámara…';
+        cameraNotice.textContent = 'Activando cÃ¡maraâ€¦';
         fragment.append(video,cameraNotice);
       }
       if (screen.overlay || screen.background) {
@@ -445,7 +447,7 @@
       app.dataset.screen = screen.id;
       app.dataset.live3d = screen.live3d ? 'true' : 'false';
       app.setAttribute('aria-label',screen.title); app.setAttribute('aria-busy','false');
-      document.title = `Arví RA · ${screen.title}`;
+      document.title = `ArvÃ­ RA Â· ${screen.title}`;
       status.hidden = true;
       if (push) history.pushState({screen:id,tracked:!!tracked},'',`#${id}`);
       for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});

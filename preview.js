@@ -176,10 +176,26 @@
     if(loop)loop.style.clipPath="none";
     const hit=id=>app.querySelector('#'+id);
     if(kind==='home'){
-      const u=Math.min(W/390,H/844),top=(H-844*u)/2;
-      box(layer('cover','home.jpg'),W/2,H/2,390*u,844*u);
+      const compact=H/W<1.76;
+      pieces.classList.toggle('short-cover',compact);
+      const u=compact?Math.max(W/390,H/580):Math.max(W/390,H/786);
+      const top=compact?Math.max(-36*u,H-580*u):H-786*u;
+      const cover=layer('cover','home.jpg');
+      box(cover,W/2,top+422*u,390*u,844*u);
+      cover.style.clipPath='inset(0 0 '+(compact?40:17.9)+'% 0)';
       box(loop,W/2,top+255*u,390*u,510*u);
-      box(hit('comenzar'),W/2,top+737*u,238*u,67*u);
+      const fade=layer('cover-fade',compact?'fade.png':null);
+      fade.hidden=!compact;
+      if(compact){
+        const v=Math.min(W/390,H/500);
+        box(fade,W/2,H-202*v,W,150*v);
+        box(pieces.children[1],W/2,H-143*v,64*v,60*v);
+        box(pieces.children[2],W/2,H-93*v,164*v,60*v);
+        box(hit('comenzar'),W/2,H-36*v,144*v,40.54*v);
+      }else{
+        const width=Math.min(W*.46,182*u);
+        box(hit('comenzar'),W/2,H-53*u,width,width*210/746);
+      }
       return;
     }
     const height={welcome:230,menu:404,place:234,scan:240,view:252,info:526}[kind];

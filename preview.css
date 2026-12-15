@@ -118,11 +118,15 @@ body,button,input,select,textarea {
 .portrait .tour button {position:absolute;top:22%;width:17%;height:56%;background:transparent;border:none;cursor:pointer;pointer-events:auto;}
 .tour button:first-child{left:2%}
 .tour button:last-child{right:2%}
-.portrait[data-kind=home] .slices::before {content:"";position:absolute;inset:-8%;background:center/cover url(assets/vertical/home.jpg);filter:blur(24px) brightness(.62);}
+.portrait[data-kind=home] .slices {background:#032417;}
+.portrait[data-kind=home] .slices.short-cover .brand {display:block;z-index:5;}
+.portrait[data-kind=home] .slices.short-cover .caption:nth-child(3) {display:flex;z-index:5;}
+.portrait .slices .cover-fade {background-size:100% 100%;z-index:3;}
+.portrait .slices.short-cover::after {content:"";position:absolute;bottom:0;width:100%;height:min(32.85vw,25.6dvh);background:#032417;z-index:3;}
 .portrait:is([data-kind=welcome],[data-kind=home]) .slices>div:nth-child(-n+3),
 .portrait[data-kind=home] .slices>div:nth-child(4),
 .portrait[data-kind=menu] .slices>div:nth-child(-n+2),
-.portrait:is([data-kind=welcome],[data-kind=home]) #comenzar img {display:none;}
+.portrait[data-kind=welcome] #comenzar img {display:none;}
 .portrait .slices .caption,.portrait[data-kind=info] .slices div:nth-child(2){z-index:4;}
 .portrait[data-kind=menu] .shape-card img.button-art {width:100%!important;height:100%!important;}
 .portrait[data-kind=menu] .caption span{font-size:12.8cqw;}

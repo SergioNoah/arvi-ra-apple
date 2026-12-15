@@ -7,7 +7,7 @@ const characters = {
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb?v=flight1', distance: 2.32 },
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
-  olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=vuelta1', distance: 2.16 }
+  olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=vuelta2', distance: 2.16 }
 };
 // Orthographic silhouettes baked in model space. One transparent quad, no shadow pass.
 function contactShadow(parent,entity,floor,signal) {

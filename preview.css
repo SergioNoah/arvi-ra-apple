@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Arvi Rounded";
+  src: url("assets/ArialRoundedMTBold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
 :root { color-scheme: dark; background: #002d1d; }
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
@@ -68,11 +74,11 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait .caption {
   display:flex;flex-direction:column;justify-content:center;align-items:center;
   container-type:size;color:white;text-align:center;white-space:nowrap;
-  font:700 1rem "Arial Rounded MT Bold",system-ui,sans-serif;
+  font-size:1rem;
 }
 .caption span {font-size:min(5.8cqw,32cqh);line-height:1.12;}
 .caption b,.portrait[data-kind=welcome] .caption span:first-child {color:#cefa30;}
-.portrait[data-kind=home] .caption span:first-child {font-size:min(26cqw,65cqh);letter-spacing:-.055em;line-height:1;}
+.portrait[data-kind=home] .caption span:first-child {font-size:min(26cqw,65cqh);letter-spacing:-.025em;line-height:1;}
 .portrait[data-kind=home] .caption span:last-child {font-size:min(9cqw,22cqh);}
 .portrait[data-kind=welcome] .caption span:nth-child(2) {font-size:min(9cqw,38cqh);}
 .portrait[data-kind=welcome] .caption span:last-child {font-size:min(4.9cqw,22cqh);}
@@ -82,3 +88,10 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait:is([data-kind=place],[data-kind=scan]) .caption span:not(:first-child) {font-size:min(3.9cqw,23cqh);}
 .portrait[data-kind=view] .caption span {font-size:min(5.4cqw,70cqh);}
 .portrait[data-kind=info] .slices div:nth-child(2) {filter:url(#clear-panel);}
+
+.portrait .caption,.scan-start,.camera-notice,.surface-start,.surface-tip,.model-notice,.preview-status {
+  font-family:"Arvi Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
+  font-weight:700;
+  font-synthesis:none;
+}
+.caption b {font-weight:inherit;}

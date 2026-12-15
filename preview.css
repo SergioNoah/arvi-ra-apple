@@ -119,10 +119,8 @@ body,button,input,select,textarea {
 .tour button:first-child{left:2%}
 .tour button:last-child{right:2%}
 .portrait[data-kind=home] .slices {background:#032417;}
-.portrait[data-kind=home] .slices.short-cover .brand {display:block;z-index:5;}
-.portrait[data-kind=home] .slices.short-cover .caption:nth-child(3) {display:flex;z-index:5;}
-.portrait .slices .cover-fade {background-size:100% 100%;z-index:3;}
-.portrait .slices.short-cover::after {content:"";position:absolute;bottom:0;width:100%;height:min(32.85vw,25.6dvh);background:#032417;z-index:3;}
+.portrait .slices .cover-curves {background-size:100% 100%;z-index:4;}
+.portrait[data-kind=home] .slices:has(.cover-curves:not([hidden]))::after {content:"";position:absolute;bottom:0;width:100%;height:min(15.65vw,12.2dvh);background:#032417;z-index:3;}
 .portrait:is([data-kind=welcome],[data-kind=home]) .slices>div:nth-child(-n+3),
 .portrait[data-kind=home] .slices>div:nth-child(4),
 .portrait[data-kind=menu] .slices>div:nth-child(-n+2),

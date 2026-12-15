@@ -142,9 +142,11 @@
     }
   }
   // Clip bounds in the original 2560 × 1600 artwork. Controls remain separate.
+  const muralClip={src:"assets/mural-v2.mp4",bounds:[0,168,2560,896]};
   const introClips={
     home:{src:'assets/portada-brisa.mp4',bounds:[880,0,1680,1600]},
-    welcome:{src:'assets/mural-v2.mp4',bounds:[0,168,2560,896]}
+    welcome:muralClip,
+    menu:muralClip
   };
   function fitMural(x=0,y=0,w=2560,h=1600,top=0,height=100){
     const video=app.querySelector('.mural-loop');

@@ -97,4 +97,4 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .caption b {font-weight:inherit;}
 
 .mural-loop {position:absolute;z-index:2;opacity:0;pointer-events:none;object-fit:fill;}
-.portrait:is([data-kind=welcome],[data-kind=home]) .slices {z-index:1;}
+.portrait:is([data-kind=welcome],[data-kind=home],[data-kind=menu]) .slices {z-index:1;}

@@ -141,11 +141,18 @@
       default: return [];
     }
   }
-  // The silent loop contains only rows 168–1064 of the 2560 × 1600 artwork.
+  // Clip bounds in the original 2560 × 1600 artwork. Controls remain separate.
+  const introClips={
+    home:{src:'assets/portada-brisa.mp4',bounds:[880,0,1680,1600]},
+    welcome:{src:'assets/mural-v2.mp4',bounds:[0,168,2560,896]}
+  };
   function fitMural(x=0,y=0,w=2560,h=1600,top=0,height=100){
     const video=app.querySelector('.mural-loop');
     if(!video) return;
-    rect(video,[-100*x/w,top+height*(168-y)/h,256000/w,height*896/h],100,100);
+    const [left,start,width,rows]=introClips[current.type].bounds;
+    rect(video,[100*(left-x)/w,top+height*(start-y)/h,100*width/w,height*rows/h],100,100);
+    const bottom=Math.max(0,100*(start+rows-y-h)/rows);
+    video.style.clipPath='inset(0 0 '+bottom+'% 0)';
   }
   function arrange() {
     if (!current) return;
@@ -244,7 +251,7 @@
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
-      if(current.type==='welcome' && index===0) fitMural(x,y,w,h,cy-height/2,height);
+      if(introClips[current.type] && index===0) fitMural(x,y,w,h,cy-height/2,height);
       Object.assign(pieces.children[index].style,{
         left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',
         backgroundSize:(256000/w)+'% '+(160000/h)+'%',
@@ -334,13 +341,13 @@
         const background = document.createElement('img');
         Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
-        if(screen.type==='welcome'){
+        if(introClips[screen.type]){
           const loop=document.createElement('video');
           Object.assign(loop,{className:'mural-loop',muted:true,playsInline:true,loop:true,autoplay:true});
           loop.setAttribute('aria-hidden','true');
           loop.onplaying=()=>loop.style.opacity='1';
           loop.onerror=()=>loop.remove();
-          loop.src='assets/mural-v2.mp4';
+          loop.src=introClips[screen.type].src;
           fragment.append(loop);
         }
       }

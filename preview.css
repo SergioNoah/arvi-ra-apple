@@ -30,7 +30,7 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .scan-start {display:flex;align-items:center;justify-content:center;gap:.5em;background:#103225;color:white;border:clamp(1px,.13vw,2px) solid #cafa29;font:600 min(2vw,3.2vh) Arial,sans-serif;}
 .scan-start::before {content:"";width:1em;height:1em;background:linear-gradient(currentColor,currentColor) center/72% 10% no-repeat;border:.12em solid currentColor;border-radius:20%;mask:conic-gradient(transparent 24deg,black 24deg 66deg,transparent 66deg 114deg,black 114deg 156deg,transparent 156deg 204deg,black 204deg 246deg,transparent 246deg 294deg,black 294deg 336deg,transparent 336deg),linear-gradient(black,black) center/74% 20% no-repeat;}
 .scan-start:hover,.scan-start.is-pressed {background:#225b38;}
-.portrait .scan-start {font-size:clamp(14px,3.6vw,22px);max-height:6%;}
+.portrait .scan-start {font-size:clamp(12px,2vw,14px);max-height:6%;}
 .artboard[data-live3d="true"] .camera-notice { z-index:6; top:32%; text-shadow:0 1px 4px black; }
 
 html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: transparent!important;}
@@ -44,14 +44,13 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait .slices div {position:absolute;background-repeat:no-repeat;}
 .portrait[data-kind=info] .slices div:first-child {border-radius:5vw;box-shadow:0 0 0 2px #cafa29;}
 .portrait .button-art {inset:0!important;width:100%!important;height:100%!important;object-fit:contain;}
-.portrait .model-viewport {inset:7% 0 30%;}
-.portrait[data-kind=place] .model-viewport {bottom:26%;}
-.portrait .model-notice {font-size:clamp(11px,3.3vw,16px);}
+.portrait .model-viewport {inset:var(--hud-top,7%) 0 var(--hud-bottom,30%);}
+.portrait .model-notice {font-size:clamp(11px,2vw,13px);}
 .portrait .camera-notice {inset:13% 6% auto;}
 .artboard[data-live3d=true],html.surface-ar body {touch-action:none;}
 @media (orientation:portrait){
   body {grid-template: minmax(0,1fr) / minmax(0,1fr);}
-  .surface-tip,.surface-start {top:11%;}
+  .surface-tip,.surface-start {top:clamp(6%,54px,10%);font-size:12px;padding:.5em .85em;}
 }
 
 .portrait #anterior img,.portrait #siguiente img {visibility:hidden;}

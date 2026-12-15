@@ -142,10 +142,18 @@
       }
       return;
     }
+    // Keep the original HUD proportions and reserve more space for the model.
+    const compact=['place','view','scan'].includes(current.type);
+    const scale=compact ? Math.min(0.8,Math.max(0.5,320/wide)) : 1;
+    function fitBox([x,y,w,h]){
+      const edge=y<10 ? 0 : y>60 ? 100 : y;
+      const anchor=y<10 ? (x<50 ? 0 : 100) : 50;
+      return [anchor+(x-anchor)*scale,edge+(y-edge)*scale,w*scale,h*scale];
+    }
     if (!pieces) {
       pieces=document.createElement('div');
       pieces.className='slices';
-      if (layout.panel) pieces.style.setProperty('--panel',layout.panel+'%');
+
       layout.parts.forEach(()=>{
         const tile=document.createElement('div');
         tile.style.backgroundImage='url("'+artwork.src+'")';
@@ -153,9 +161,15 @@
       });
       app.append(pieces);
     }
+    if(layout.panel){
+      const bottom=(100-layout.panel)*scale;
+      pieces.style.setProperty('--panel',(100-bottom)+'%');
+      app.style.setProperty('--hud-bottom',bottom+'%');
+      app.style.setProperty('--hud-top',7*scale+'%');
+    }
     layout.parts.forEach(({src,box,cover},index)=>{
       let [x,y,w,h]=src;
-      let [cx,cy,bw,bh]=box;
+      let [cx,cy,bw,bh]=fitBox(box);
       if(current.type==='menu' && index>=2){
         const card=layout.buttons[index-1].box;
         cy=card[1]+Math.min(9,14.5*wide*224/(277*tall))+2;
@@ -174,7 +188,8 @@
         backgroundPosition:(100*x/(2560-w)||0)+'% '+(100*y/(1600-h)||0)+'%'
       });
     });
-    for(const {id,box:[cx,cy,w,h]} of layout.buttons){
+    for(const {id,box} of layout.buttons){
+      const [cx,cy,w,h]=fitBox(box);
       const button=app.querySelector('#'+id);
       if(button) rect(button,[cx-w/2,cy-h/2,w,h],100,100);
     }

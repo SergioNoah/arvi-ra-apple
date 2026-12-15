@@ -31,9 +31,9 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .scan-start::before {content:"";width:1em;height:1em;background:linear-gradient(currentColor,currentColor) center/72% 10% no-repeat;border:.12em solid currentColor;border-radius:20%;mask:conic-gradient(transparent 24deg,black 24deg 66deg,transparent 66deg 114deg,black 114deg 156deg,transparent 156deg 204deg,black 204deg 246deg,transparent 246deg 294deg,black 294deg 336deg,transparent 336deg),linear-gradient(black,black) center/74% 20% no-repeat;}
 .scan-start:hover,.scan-start.is-pressed {background:#225b38;}
 .portrait .scan-start {font-size:clamp(14px,3.6vw,22px);max-height:6%;}
-.artboard[data-live3d="true"] .camera-notice { display:none; }
+.artboard[data-live3d="true"] .camera-notice { z-index:6; top:32%; text-shadow:0 1px 4px black; }
 
-html.surface-ar,html.surface-ar body {background: transparent!important;}
+html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: transparent!important;}
 .surface-ar video,.surface-ar .camera-notice,.surface-ar .model-viewport {display:none;}
 .surface-tip,.surface-start {position:fixed;z-index:8;left:50%;top:20%;transform:translateX(-50%);background:#03291eef;color:white;font:600 clamp(13px,1.5vw,20px) system-ui;border:1px solid #ccf831;border-radius:2em;text-align:center;padding:.6em 1em;margin:0;width:max-content;max-width:90vw;}
 .surface-start {cursor:pointer;}
@@ -61,4 +61,4 @@ html.surface-ar,html.surface-ar body {background: transparent!important;}
 .portrait[data-kind=menu] #ir-inicio img {object-fit:contain;}
 .portrait[data-kind=welcome] .slices div:not(:first-child),.portrait[data-kind=home] .slices div:not(:first-child),.portrait[data-kind=menu] .slices div:not(:first-child),.portrait[data-kind=place] .slices div,.portrait[data-kind=scan] .slices div,.portrait[data-kind=view] .slices div {mask-image:linear-gradient(90deg,transparent,#000 1.6%,#000 98.4%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}
 
-.surface-ar .scan-start {display:none;}
+.surface-ar .surface-start,.surface-ar .scan-start {display:none;}

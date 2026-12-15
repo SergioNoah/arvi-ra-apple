@@ -348,6 +348,10 @@ export async function startSurface(app, entity, onEnd) {
   session.addEventListener('end',release,{once:true});
   try {
     renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+    renderer.setClearColor(0x000000,0);
+    document.documentElement.classList.add('surface-ar');
+    tip.textContent='Activando cámara…';
+    document.body.append(tip);
     renderer.xr.enabled=true;
     renderer.xr.setReferenceSpaceType('local');
     await renderer.xr.setSession(session);
@@ -382,8 +386,6 @@ export async function startSurface(app, entity, onEnd) {
         if(!walk.isRunning()){if(entity==='silletera') rest.fadeOut(.2); else rest.stop();walk.reset().play(); if(entity==='silletera') walk.fadeIn(.2);}
       },{signal:life.signal});
     }
-    document.documentElement.classList.add('surface-ar');
-    document.body.append(tip);
     const up=new THREE.Vector3(0,1,0), normal=new THREE.Vector3(), q=new THREE.Quaternion();
     let last=0, fixed=false, placement=0;
     function hint(t){if(tip.textContent!==t)tip.textContent=t;tip.hidden=!t;}

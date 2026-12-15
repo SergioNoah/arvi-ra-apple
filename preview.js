@@ -38,9 +38,19 @@
         if(current!==screen){active.close();return;}
         surface=active;
         button.remove();
-      } catch {
-        await show(current.id);
-        message('No se pudo activar la realidad aumentada. Estás en la vista previa manual.');
+      } catch (error) {
+        if(current!==screen) return;
+        if (['NotAllowedError','SecurityError'].includes(error.name)) {
+          await show(screen.id);
+          message('Permite la cámara y la realidad aumentada en los permisos del sitio y vuelve a intentarlo.');
+        } else if (error.name==='NotSupportedError' || error.message==='Sin detección de planos') {
+          cameraDenied=false;
+          await show(screen.id,false,true);
+          message('Detección de superficies no disponible. Modo manual sin anclaje.');
+        } else {
+          await show(screen.id);
+          message('No se pudo iniciar la realidad aumentada. Cierra otras apps que usen la cámara e inténtalo de nuevo.');
+        }
       } finally {starting=false;}
     };
   }
@@ -197,7 +207,7 @@
     navigating = true;
     setTimeout(() => show(spec.target,true),100);
   }
-  async function show(id,push = false) {
+  async function show(id,push = false,manualCamera = false) {
     let screen = screens.get(id);
     if (!screen) return;
     if (surface && !surface.placed && screen.entity===surface.entity && ['view','info'].includes(screen.type)) {
@@ -205,7 +215,7 @@
       if(place){ history.replaceState({screen:place.id},'','#'+place.id); return show(place.id); }
     }
     // Only a scan or an active XR session carries camera access into placement.
-    const tracked=screen.type==='scan' || (['place','view','info'].includes(screen.type) &&
+    const tracked=manualCamera || screen.type==='scan' || (['place','view','info'].includes(screen.type) &&
       (surface?.entity===screen.entity || (push ? current?.entity===screen.entity && current.tracked : history.state?.tracked)));
     const preview=!tracked && (screen.type==='place'||screen.type==='view');
     if(preview && screen.type==='place'){
@@ -274,8 +284,8 @@
       if (screen.live3d && !surface) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=25').then(module => {
-          if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>offerSurface(module,screen,signal));
+        import('./silletera-3d.js?v=26').then(module => {
+          if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>!manualCamera && offerSurface(module,screen,signal));
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }
       app.dataset.screen = screen.id;

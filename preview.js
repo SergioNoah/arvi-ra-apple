@@ -145,7 +145,16 @@
     // Keep the original HUD proportions and reserve more space for the model.
     const compact=['place','view','scan'].includes(current.type);
     const scale=compact ? Math.min(0.8,Math.max(0.5,320/wide)) : 1;
+    const introScale={home:0.75,welcome:0.72,menu:0.7}[current.type];
     function fitBox([x,y,w,h]){
+      if(introScale){
+        if(y<10) return [x,y,w,h];
+        if(w===100){
+          const height=100-(100-h)*introScale;
+          return [50,height/2,100,height];
+        }
+        return [50+(x-50)*introScale,100-(100-y)*introScale,w*introScale,h*introScale];
+      }
       const edge=y<10 ? 0 : y>60 ? 100 : y;
       const anchor=y<10 ? (x<50 ? 0 : 100) : 50;
       return [anchor+(x-anchor)*scale,edge+(y-edge)*scale,w*scale,h*scale];
@@ -171,14 +180,20 @@
       let [x,y,w,h]=src;
       let [cx,cy,bw,bh]=fitBox(box);
       if(current.type==='menu' && index>=2){
-        const card=layout.buttons[index-1].box;
-        cy=card[1]+Math.min(9,14.5*wide*224/(277*tall))+2;
+        const card=fitBox(layout.buttons[index-1].box);
+        bw=Math.min(22,bw*Math.max(1,520/wide));
+        cy=card[1]+Math.min(card[3]/2,card[2]/2*wide*224/(277*tall))+2*introScale;
       }
       const target=bw*wide/(bh*tall);
       const ratio=w/h;
       if(cover){
-        if(ratio>target){x+=(w-h*target)/2;w=h*target;}
-        else {y+=(h-w/target)/2;h=w/target;}
+        if(ratio>target){
+          // Keep the mural portrait and bird in frame on narrow displays.
+          const focus=['welcome','menu'].includes(current.type) ? 0.72 : 0.5;
+          x+=Math.min(w-h*target,w*focus-h*target/2);
+          w=h*target;
+        }
+        else {if(current.type!=='home') y+=(h-w/target)/2;h=w/target;}
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);

@@ -56,7 +56,7 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait #anterior img,.portrait #siguiente img {visibility:hidden;}
 .portrait[data-kind=info] .slices div:nth-child(2) {clip-path:polygon(0 0,100% 0,100% 100%,15% 100%,15% 96%,0 96%);}
 .portrait[data-kind=menu] .button-art {object-fit:fill;border-radius:14%;}
-.portrait[data-kind=menu] .shape-card .button-art {height:min(23.45vw,18dvh)!important;width:min(29vw,22.26dvh)!important;left:50%!important;top:50%!important;translate:-50% -50%;}
+.portrait[data-kind=menu] .shape-card .button-art {height:min(16.415vw,12.6dvh)!important;width:min(20.3vw,15.582dvh)!important;left:50%!important;top:50%!important;translate:-50% -50%;}
 .portrait[data-kind=menu] #ir-inicio img {object-fit:contain;}
 .portrait[data-kind=welcome] .slices div:not(:first-child),.portrait[data-kind=home] .slices div:not(:first-child),.portrait[data-kind=menu] .slices div:not(:first-child),.portrait[data-kind=place] .slices div,.portrait[data-kind=scan] .slices div,.portrait[data-kind=view] .slices div {mask-image:linear-gradient(90deg,transparent,#000 1.6%,#000 98.4%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect;}
 

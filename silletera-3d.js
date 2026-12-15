@@ -110,6 +110,19 @@ function birdVisibility(model,entity) {
     idle.visible=!flight.visible;
   };
 }
+function advanceAnimation(mixer,rest,walk,delta) {
+  if (!mixer) return;
+  const playing=walk?.isRunning();
+  mixer.update(delta);
+  // LoopOnce restores the bind pose before a newly started action is sampled.
+  // Evaluate Idle before rendering this same frame, outside the mixer callback.
+  if (playing && !walk.isRunning()) {
+    walk.stop();
+    rest.reset().play();
+    mixer.update(0);
+  }
+}
+
 const sources = new Map();
 function loadModel(file) {
   if (!sources.has(file)) {
@@ -164,9 +177,6 @@ export async function mountCharacter(container, signal, entity) {
           lastTime = performance.now();
           walk.reset().play();
         }, {signal});
-        mixer.addEventListener('finished', event => {
-          if (event.action === walk) rest.reset().play();
-        });
       }
     }
     let lastTime = performance.now();
@@ -223,7 +233,7 @@ export async function mountCharacter(container, signal, entity) {
       if (signal.aborted) return;
       controls.update();
       const now = performance.now();
-      mixer?.update((now - lastTime) / 1000);
+      advanceAnimation(mixer,rest,walk,(now - lastTime) / 1000);
       showBird?.(walk);
       syncShadow?.(rest,walk);
       // Follow part of the forward movement while preserving the user's orbit.
@@ -303,7 +313,6 @@ export async function startSurface(app, entity, onEnd) {
       mixer=new THREE.AnimationMixer(model);
       rest=mixer.clipAction(idle).play();
       walk=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);
-      mixer.addEventListener('finished',()=>rest.reset().play());
       app.addEventListener('arvi:walk',e=>{
         if(mode!=='view') return;
         e.preventDefault();
@@ -356,7 +365,7 @@ export async function startSurface(app, entity, onEnd) {
           resolve(true);
         }
       }
-      if(last) mixer?.update((time-last)/1000);
+      if(last) advanceAnimation(mixer,rest,walk,(time-last)/1000);
       showBird?.(walk);
       syncShadow?.(rest,walk);
       last=time;

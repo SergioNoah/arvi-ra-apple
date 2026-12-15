@@ -7,7 +7,7 @@
   for(const menu of flow.screens.filter(s=>s.type==='menu')){
     for(const b of menu.buttons){
       const scan=screens.get(b.target);
-      if(scan?.type==='scan') b.target=forEntity(scan.entity,'view').id;
+      if(scan?.type==='scan') b.target=forEntity(scan.entity,'place').id;
     }
   }
   const app = document.getElementById('app');
@@ -117,6 +117,7 @@
     button.addEventListener('keyup', event => { if (event.key === key) { key = null; release(); } });
   }
   const portraitLayouts = window.ARVI_PORTRAIT;
+  portraitLayouts.place.buttons.push({id:'escanear',box:[76,5,43,7]});
   function arrange() {
     if (!current) return;
     const wide = app.clientWidth, tall = app.clientHeight;
@@ -203,14 +204,16 @@
       const place=flow.screens.find(s=>s.entity===screen.entity && s.type==='place');
       if(place){ history.replaceState({screen:place.id},'','#'+place.id); return show(place.id); }
     }
-    const preview=screen.type==='view' && !(push
-      ? current?.entity===screen.entity && (current.type==='place'||(current.type==='info' && current.tracked))
-      : history.state?.tracked || surface?.placed);
-    const tracked=!preview && (screen.type==='view'||(screen.type==='info' && (push ? current?.tracked : history.state?.tracked)));
-    if(preview){
+    // Only a scan or an active XR session carries camera access into placement.
+    const tracked=screen.type==='scan' || (['place','view','info'].includes(screen.type) &&
+      (surface?.entity===screen.entity || (push ? current?.entity===screen.entity && current.tracked : history.state?.tracked)));
+    const preview=!tracked && (screen.type==='place'||screen.type==='view');
+    if(preview && screen.type==='place'){
       const scan=forEntity(screen.entity,'scan');
-      screen={...screen,back:scan.back,buttons:screen.buttons.map(b=>b.id==='reubicar'
-        ? {...b,label:'Escanear',art:null,target:scan.id,scan:true} : b)};
+      const slot=forEntity(screen.entity,'view').buttons.find(b=>b.id==='reubicar');
+      const buttons=screen.buttons.map(b=>b.id==='volver'?{...b,target:scan.back}:b);
+      buttons.push({...slot,id:'escanear',label:'Escanear',art:null,target:scan.id,scan:true});
+      screen={...screen,back:scan.back,buttons};
     }
     if(tracked) screen={...screen,tracked:true};
     const token = ++version;

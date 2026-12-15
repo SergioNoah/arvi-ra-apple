@@ -9,6 +9,69 @@ const characters = {
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=4', distance: 2.16 }
 };
+// Orthographic silhouettes baked in model space. One transparent quad, no shadow pass.
+function contactShadow(parent,entity,floor,signal) {
+  const animated=entity==='aguapanela';
+  const name=entity==='sietecueros'?'amarrabollo':entity;
+  const texture=new THREE.TextureLoader().load('assets/shadows/'+name+'.png',()=>{
+    if(!signal.aborted) plane.visible=true;
+  });
+  texture.generateMipmaps=false;
+  texture.minFilter=THREE.LinearFilter;
+  texture.format=THREE.RedFormat;
+  const frames=new THREE.Vector3();
+  const material=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{mask:{value:texture},frames:{value:frames}},
+    defines:animated?{ATLAS:1}:{},
+    vertexShader:`
+      varying vec2 vUv;
+      void main(){
+        vUv=uv;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform sampler2D mask;
+      uniform vec3 frames;
+      varying vec2 vUv;
+      float sampleMask(float index){
+        #ifdef ATLAS
+          vec2 cell=vec2(mod(index,16.),15.-floor(index/16.));
+          return texture2D(mask,(cell+clamp(vUv,0.004,0.996))/16.).r;
+        #else
+          return texture2D(mask,vUv).r;
+        #endif
+      }
+      void main(){
+        float a=sampleMask(frames.x);
+        #ifdef ATLAS
+          a=mix(a,sampleMask(frames.y),frames.z);
+        #endif
+        gl_FragColor=vec4(0.,0.,0.,0.30*a);
+      }`
+  });
+  const size=animated?2.4:2.1;
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(size,size),material);
+  plane.visible=false;
+  plane.rotation.x=-Math.PI/2;
+  plane.position.set(0,floor+0.001,animated?0.4:0);
+  plane.renderOrder=-1;
+  parent.add(plane);
+  signal.addEventListener('abort',()=>{
+    plane.removeFromParent();
+    plane.geometry.dispose();
+    material.dispose();
+    texture.dispose();
+  },{once:true});
+  if(!animated) return;
+  return (idle,walk)=>{
+    const stepping=walk?.isRunning();
+    const start=stepping?72:0, count=stepping?180:72;
+    const cursor=((stepping?walk:idle)?.time||0)*12;
+    const i=Math.floor(cursor)%count;
+    frames.set(start+i,start+(i+1)%count,cursor%1);
+  };
+}
 const sizes = new Map();
 function pinch(target, entity, signal, apply, enabled=()=>true) {
   const touches=new Map();
@@ -76,14 +139,14 @@ export async function mountCharacter(container, signal, entity) {
     // Only one viewport is mounted at a time. Keep the skin bound to its original bones.
     const model = gltf.animations.length ? gltf.scene : gltf.scene.clone(true);
     const idle = gltf.animations.find(clip => clip.name === 'Idle');
-    let follow = 0;
+    let follow = 0, rest, walk;
     const root = model.getObjectByName('ROOT');
     if (idle) {
       mixer = new THREE.AnimationMixer(model);
-      const rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
+      rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
       const clip = gltf.animations.find(a => a.name === 'Caminata');
       if (clip && container.dataset.screen === 's06') {
-        const walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+        walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
         container.addEventListener('arvi:walk', event => {
           event.preventDefault();
           if (walk.isRunning()) return;
@@ -102,6 +165,8 @@ export async function mountCharacter(container, signal, entity) {
     const offset=new THREE.Group();
     offset.position.y=-0.5;
     offset.add(model);
+    const floor={aguapanela:0.3358,barranquero:0.1209,olinguito:0.2914}[entity]??0;
+    const syncShadow=contactShadow(offset,entity,floor,signal);
     pivot.add(offset);
     scene.add(pivot);
     pinch(viewport,entity,signal,value=>pivot.scale.setScalar(value));
@@ -118,7 +183,7 @@ export async function mountCharacter(container, signal, entity) {
     renderer.domElement.setAttribute('role', 'img');
     viewport.append(renderer.domElement);
     const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 25);
-    camera.position.set(0, 0.54, distance);
+    camera.position.set(0, 0.78, distance);
     if (entity === 'aguapanela') camera.position.set(0, 1.22, 1.65);
     controls = new OrbitControls(camera, renderer.domElement);
     controls.target.set(0, 0.5, 0);
@@ -147,6 +212,7 @@ export async function mountCharacter(container, signal, entity) {
       controls.update();
       const now = performance.now();
       mixer?.update((now - lastTime) / 1000);
+      syncShadow?.(rest,walk);
       // Follow part of the forward movement while preserving the user's orbit.
       if (root && mixer) {
         const next = 0.78 * root.position.z * pivot.scale.x;
@@ -210,6 +276,7 @@ export async function startSurface(app, entity, onEnd) {
     base.position.y=-bounds.min.y;
     base.add(model);
     stage.add(base);
+    const syncShadow=contactShadow(stage,entity,0,life.signal);
     pinch(document.body,entity,life.signal,value=>stage.scale.setScalar(0.35*value),()=>mode!=='info');
     stage.visible=false;
     const light=new THREE.DirectionalLight(0xfff5e6,2.7);
@@ -276,6 +343,7 @@ export async function startSurface(app, entity, onEnd) {
         }
       }
       if(last) mixer?.update((time-last)/1000);
+      syncShadow?.(rest,walk);
       last=time;
       renderer.render(scene,camera);
     });

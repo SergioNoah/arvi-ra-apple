@@ -126,3 +126,139 @@ export async function mountCharacter(container, signal, entity) {
     if (!signal.aborted) notice.textContent = 'No se pudo abrir el modelo 3D. Revisa que el preview esté activo.';
   }
 }
+
+// The XR layer owns the camera. Keep its reference space across place/view/info.
+export async function startSurface(app, entity, onEnd) {
+  const session = await navigator.xr.requestSession('immersive-ar', {
+    requiredFeatures:['hit-test','dom-overlay'], optionalFeatures:['anchors'],
+    domOverlay:{root:document.body}
+  });
+  let renderer, source, anchor, pending, hit, mode='place', closed=false, mixer, walk, rest;
+  const stage=new THREE.Group(), scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera();
+  const tip=document.createElement('p');
+  tip.className='surface-tip';
+  const life=new AbortController();
+  let started=false;
+  function release() {
+    if (closed) return;
+    closed=true;
+    life.abort();
+    pending?.(false);
+    renderer?.setAnimationLoop(null);
+    try { source?.cancel(); } catch {}
+    try { anchor?.delete(); } catch {}
+    renderer?.dispose();
+    mixer?.stopAllAction();
+    tip.remove();
+    document.documentElement.classList.remove('surface-ar');
+    if (started) onEnd();
+  }
+  session.addEventListener('end',release,{once:true});
+  try {
+    renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+    renderer.xr.enabled=true;
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(session);
+    const viewer=await session.requestReferenceSpace('viewer');
+    source=await session.requestHitTestSource({space:viewer,entityTypes:['plane']});
+    if (!source || closed) throw Error('Sin detección de planos');
+    const space=renderer.xr.getReferenceSpace();
+    const gltf=await loadModel(characters[entity].file);
+    if (closed) throw Error('Sesión finalizada');
+    const model=gltf.scene;
+    model.updateMatrixWorld(true);
+    model.traverse(node=>node.skeleton?.update());
+    const bounds=new THREE.Box3().setFromObject(model,true);
+    const base=new THREE.Group();
+    base.position.y=-bounds.min.y;
+    base.add(model);
+    stage.add(base);
+    stage.scale.setScalar(0.35);
+    stage.visible=false;
+    const light=new THREE.DirectionalLight(0xfff5e6,2.7);
+    light.position.set(-1,2,3);
+    scene.add(stage, light,new THREE.HemisphereLight(0xffffff,0x38553e,2.4));
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    const idle=gltf.animations.find(a=>a.name==='Idle');
+    const clip=gltf.animations.find(a=>a.name==='Caminata');
+    if (idle && clip) {
+      mixer=new THREE.AnimationMixer(model);
+      rest=mixer.clipAction(idle).play();
+      walk=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);
+      mixer.addEventListener('finished',()=>rest.reset().play());
+      app.addEventListener('arvi:walk',e=>{
+        if(mode!=='view') return;
+        e.preventDefault();
+        if(!walk.isRunning()){rest.stop();walk.reset().play();}
+      },{signal:life.signal});
+    }
+    document.documentElement.classList.add('surface-ar');
+    document.body.append(tip);
+    const up=new THREE.Vector3(0,1,0), normal=new THREE.Vector3(), q=new THREE.Quaternion();
+    let last=0, fixed=false, placement=0;
+    function hint(t){if(tip.textContent!==t)tip.textContent=t;tip.hidden=!t;}
+    renderer.setAnimationLoop((time,frame)=>{
+      if(!frame || closed) return;
+      const viewerPose=frame.getViewerPose(space);
+      stage.visible=false;
+      hit=null;
+      if(!viewerPose) hint('Mueve el dispositivo lentamente para recuperar la posición');
+      else if(mode==='place' && !fixed){
+        for(const result of frame.getHitTestResults(source)){
+          const pose=result.getPose(space);
+          if(!pose) continue;
+          const {position,orientation}=pose.transform;
+          normal.copy(up).applyQuaternion(q.copy(orientation));
+          const eye=viewerPose.transform.position;
+          if(normal.y<0.97 || position.y>=eye.y) continue;
+          stage.position.copy(position);
+          stage.rotation.y=Math.atan2(eye.x-position.x,eye.z-position.z);
+          hit=result;
+          stage.visible=true;
+          break;
+        }
+        hint(hit?'Pulsa Ubicar aquí para fijar el personaje':'Apunta a una mesa o al piso y mueve el dispositivo lentamente');
+      } else if(mode!=='info'){
+        const pose=anchor && frame.getPose(anchor.anchorSpace,space);
+        if(pose) stage.position.copy(pose.transform.position);
+        stage.visible=!anchor || !!pose;
+        hint(stage.visible?'':'Buscando el punto de apoyo…');
+      } else hint('');
+      if(pending){
+        const resolve=pending; pending=null;
+        if(!hit) resolve(false);
+        else {
+          fixed=true;
+          const ticket=++placement;
+          let request;
+          try {request=hit.createAnchor?.();} catch {}
+          if(request) request.then(a=>{
+            if(closed || !fixed || placement!==ticket) a.delete(); else anchor=a;
+          }).catch(()=>{}); // The local-space pose remains fixed without optional anchors.
+          resolve(true);
+        }
+      }
+      if(last) mixer?.update((time-last)/1000);
+      last=time;
+      renderer.render(scene,camera);
+    });
+    started=true;
+    return {
+      entity,
+      get placed(){return fixed;},
+      confirm(){return new Promise(resolve=>{pending=resolve;});},
+      screen(type){
+        mode=type;
+        if(type==='place'){
+          anchor?.delete();anchor=null;fixed=false;
+        }
+        if(type!=='view' && walk){walk.stop();rest.reset().play();}
+      },
+      close(){session.end().catch(()=>{});release();}
+    };
+  } catch(error) {
+    release();
+    await session.end().catch(()=>{});
+    throw error;
+  }
+}

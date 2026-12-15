@@ -26,3 +26,8 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .scan-camera ~ .background { z-index:2; }
 .art-button { z-index:3; }
 .artboard[data-live3d="true"] .camera-notice { display:none; }
+
+html.surface-ar,html.surface-ar body {background: transparent!important;}
+.surface-ar video,.surface-ar .camera-notice,.surface-ar .model-viewport {display:none;}
+.surface-tip,.surface-start {position:fixed;z-index:8;left:50%;top:20%;transform:translateX(-50%);background:#03291eef;color:white;font:600 clamp(13px,1.5vw,20px) system-ui;border:1px solid #ccf831;border-radius:2em;text-align:center;padding:.6em 1em;margin:0;width:max-content;max-width:90vw;}
+.surface-start {cursor:pointer;}

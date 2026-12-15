@@ -9,7 +9,33 @@
   let navigating = false;
   let cameraStream;
   let cameraRequest = 0;
-  let modelLife;
+  let modelLife, surface, starting=false;
+  async function offerSurface(module,screen,signal){
+    if (screen.type!=='place' || !navigator.xr || !await navigator.xr.isSessionSupported('immersive-ar').catch(()=>false) || signal.aborted) return;
+    const button=document.createElement('button');
+    button.className='surface-start';
+    button.textContent='Usar superficie real';
+    app.append(button);
+    button.onclick=async()=>{
+      if(starting || signal.aborted) return;
+      starting=true;
+      button.disabled=true;
+      button.textContent='Activando realidad aumentada…';
+      stopCamera();
+      modelLife.abort();
+      try {
+        const active=await module.startSurface(app,screen.entity,()=>{
+          if(surface===active){surface=null; navigating=false; show(current.id);}
+        });
+        if(current!==screen){active.close();return;}
+        surface=active;
+        button.remove();
+      } catch {
+        await show(current.id);
+        message('No se pudo activar la realidad aumentada. Estás en la vista previa manual.');
+      } finally {starting=false;}
+    };
+  }
   const loaded = new Map();
 
   const asset = path => 'assets/'+path+'.png?v=fichas20261214';
@@ -97,7 +123,15 @@
     });
     button.addEventListener('keyup', event => { if (event.key === key) { key = null; release(); } });
   }
-  function activate(spec) {
+  async function activate(spec) {
+    if(starting || navigating) return;
+    if(surface && spec.action==='place'){
+      navigating=true;
+      const active=surface;
+      const ok=await active.confirm();
+      navigating=false;
+      if(!ok || active!==surface) return;
+    }
     if (current.id === 's06' && spec.media === 'aguapanela-animacion') {
       if (!app.dispatchEvent(new CustomEvent('arvi:walk', {cancelable:true}))) return;
       message('Espera a que cargue Aguapanela y vuelve a pulsar.');
@@ -113,6 +147,10 @@
   async function show(id,push = false) {
     const screen = screens.get(id);
     if (!screen) return;
+    if (surface && !surface.placed && screen.entity===surface.entity && ['view','info'].includes(screen.type)) {
+      const place=flow.screens.find(s=>s.entity===screen.entity && s.type==='place');
+      if(place){ history.replaceState({screen:place.id},'','#'+place.id); return show(place.id); }
+    }
     const token = ++version;
     app.setAttribute('aria-busy','true');
     try {
@@ -161,12 +199,16 @@
       stopCamera();
       modelLife?.abort();
       app.replaceChildren(fragment); current = screen;
-      if (video) startCamera(video,cameraNotice);
-      if (screen.live3d) {
+      if(surface && (surface.entity!==screen.entity || !['place','view','info'].includes(screen.type))){
+        const old=surface; surface=null; old.close();
+      }
+      if(surface) surface.screen(screen.type);
+      if (video && !surface) startCamera(video,cameraNotice);
+      if (screen.live3d && !surface) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=15').then(module => {
-          if (!signal.aborted) module.mountCharacter(app,signal,screen.entity);
+        import('./silletera-3d.js?v=16').then(module => {
+          if (!signal.aborted) module.mountCharacter(app,signal,screen.entity).then(()=>offerSurface(module,screen,signal));
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }
       app.dataset.screen = screen.id;

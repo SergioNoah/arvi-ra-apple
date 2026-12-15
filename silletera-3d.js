@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const characters = {
-  silletera: { name: 'Silletera', file: 'silletera.glb' },
+  silletera: { name: 'Silletera', file: 'silletera.glb?v=ofrenda1' },
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb?v=brote1' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb?v=flight1', distance: 2.32 },
   aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
@@ -168,15 +168,15 @@ export async function mountCharacter(container, signal, entity) {
     if (idle) {
       mixer = new THREE.AnimationMixer(model);
       rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
-      const clip = gltf.animations.find(a => a.name === (entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
-      if (clip && ['s06','s11','s16','s21'].includes(container.dataset.screen)) {
+      const clip = gltf.animations.find(a => a.name === (entity==='silletera'?'Ofrenda':entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
+      if (clip && ['s06','s11','s16','s21','s26'].includes(container.dataset.screen)) {
         walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
         container.addEventListener('arvi:walk', event => {
           event.preventDefault();
           if (walk.isRunning()) return;
-          rest.stop();
+          if(entity==='silletera') rest.fadeOut(.2); else rest.stop();
           lastTime = performance.now();
-          walk.reset().play();
+          walk.reset().play(); if(entity==='silletera') walk.fadeIn(.2);
         }, {signal});
       }
     }
@@ -310,7 +310,7 @@ export async function startSurface(app, entity, onEnd) {
     scene.add(stage, light,new THREE.HemisphereLight(0xffffff,0x38553e,2.4));
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     const idle=gltf.animations.find(a=>a.name==='Idle');
-    const clip=gltf.animations.find(a=>a.name===(entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
+    const clip=gltf.animations.find(a=>a.name===(entity==='silletera'?'Ofrenda':entity==='sietecueros'?'Floracion':entity==='olinguito'?'Vuelta':entity==='barranquero'?'Aleteo':'Caminata'));
     if (idle && clip) {
       mixer=new THREE.AnimationMixer(model);
       rest=mixer.clipAction(idle).play();
@@ -318,7 +318,7 @@ export async function startSurface(app, entity, onEnd) {
       app.addEventListener('arvi:walk',e=>{
         if(mode!=='view') return;
         e.preventDefault();
-        if(!walk.isRunning()){rest.stop();walk.reset().play();}
+        if(!walk.isRunning()){if(entity==='silletera') rest.fadeOut(.2); else rest.stop();walk.reset().play(); if(entity==='silletera') walk.fadeIn(.2);}
       },{signal:life.signal});
     }
     document.documentElement.classList.add('surface-ar');

@@ -132,3 +132,7 @@ body,button,input,select,textarea {
 .portrait:is([data-kind=place],[data-kind=scan]) .caption span:not(:first-child){font-size:6.7cqw;white-space:normal;}
 .portrait[data-kind=view] .caption span{font-size:9cqw;white-space:normal;}
 .portrait[data-kind=info] .slices {background:center/cover url(assets/vertical/wall.jpg);}
+
+.cover-title-wide {position:absolute;pointer-events:none;}
+.portrait .cover-title-wide {display:none;}
+.portrait .slices .cover-title {z-index:5;background-size:100% 100%;}

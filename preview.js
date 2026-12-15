@@ -186,12 +186,17 @@
       box(loop,W/2,top+255*u,390*u,510*u);
       const curves=layer('cover-curves',compact?'curves.png':null);
       curves.hidden=!compact;
+      const title=layer('cover-title','../title-vertical.png');
+      title.setAttribute('aria-label','Arví RA');
+      title.setAttribute('role','img');
       if(compact){
         const v=Math.min(W/390,H/500);
         const height=W*586/1040;
         box(curves,W/2,H-60*v-height/2,W,height);
+        box(title,529*W/1040,H-60*v-140*W/1040,400*W/1040,94*W/1040);
         box(hit('comenzar'),W/2,H-36*v,144*v,40.54*v);
       }else{
+        box(title,W/2+4.5*u,top+623*u,200*u,47*u);
         const width=Math.min(W*.46,182*u);
         box(hit('comenzar'),W/2,H-53*u,width,width*210/746);
       }
@@ -466,6 +471,14 @@
         const background = document.createElement('img');
         Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
+        if(screen.type==='home'){
+          const title=new Image();
+          title.className='cover-title-wide';
+          title.alt='Arví RA';
+          title.src='assets/title-wide.png';
+          rect(title,[91,578,792,196]);
+          fragment.append(title);
+        }
         if(screen.type==='info'){
           // The exported banner includes the original buttons. Stretch a clean
           // slice between the logo divider and the first button behind the new row.

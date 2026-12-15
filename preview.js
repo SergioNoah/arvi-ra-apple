@@ -11,7 +11,7 @@
   let cameraRequest = 0;
   let modelLife;
   const loaded = new Map();
-  const asset = path => `assets/${path}.png?v=botones2026c`;
+  const asset = path => `assets/${path}.png?v=fichas20261214`;
   function preload(path) {
     if (!path) return Promise.resolve();
     if (!loaded.has(path)) loaded.set(path, new Promise((resolve, reject) => {

@@ -320,11 +320,7 @@ export async function mountCharacter(container, signal, entity) {
 }
 
 // The XR layer owns the camera. Keep its reference space across place/view/info.
-export async function startSurface(app, entity, onEnd) {
-  const session = await navigator.xr.requestSession('immersive-ar', {
-    requiredFeatures:['hit-test','dom-overlay'], optionalFeatures:['anchors'],
-    domOverlay:{root:document.body}
-  });
+export async function startSurface(app, entity, onEnd, session) {
   let renderer, source, anchor, pending, hit, mode='place', closed=false, mixer, walk, rest;
   const stage=new THREE.Group(), scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera();
   const tip=document.createElement('p');

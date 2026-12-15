@@ -49,7 +49,7 @@ function contactShadow(parent,entity,floor,signal) {
         #ifdef ATLAS
           a=mix(a,sampleMask(frames.y),frames.z);
         #endif
-        gl_FragColor=vec4(0.,0.,0.,0.30*a);
+        gl_FragColor=vec4(0.,0.,0.,0.50*a);
       }`
   });
   const size=flower?2.6:oli?2.8:animated?2.4:2.1;
@@ -444,7 +444,7 @@ export async function startSurface(app, entity, onEnd, session) {
         }
         if(type!=='view' && walk){walk.stop();rest.reset().play();}
       },
-      close(){session.end().catch(()=>{});release();}
+      async close(){release();await session.end().catch(()=>{});}
     };
   } catch(error) {
     release();

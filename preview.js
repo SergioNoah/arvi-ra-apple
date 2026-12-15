@@ -18,7 +18,7 @@
   let cameraStream, cameraDenied=false;
   let cameraRequest = 0;
   let modelLife, surface, starting=false;
-  const viewer=()=>import('./silletera-3d.js?v=27');
+  const viewer=()=>import('./silletera-3d.js?v=28');
   async function selectCharacter(place){
     const menu=current;
     const token=version;
@@ -291,6 +291,14 @@
     if(starting || navigating) return;
     const target=screens.get(spec.target);
     if(current.type==='menu' && target?.type==='place') return selectCharacter(target);
+    if(spec.scan && surface){
+      const active=surface;
+      surface=null;
+      navigating=true;
+      await active.close();
+      if(current.entity===target.entity && current.type==='place') await show(target.id,true);
+      return;
+    }
     if(surface && spec.action==='place'){
       navigating=true;
       const active=surface;
@@ -325,7 +333,7 @@
       const scan=forEntity(screen.entity,'scan');
       const slot=forEntity(screen.entity,'view').buttons.find(b=>b.id==='reubicar');
       const buttons=screen.buttons.map(b=>b.id==='volver'?{...b,target:scan.back}:b);
-      if(!enteringAR && !surface) buttons.push({...slot,id:'escanear',label:'Escanear',art:null,target:scan.id,scan:true});
+      buttons.push({...slot,id:'escanear',label:'Escanear',art:null,target:scan.id,scan:true});
       screen={...screen,back:scan.back,buttons};
     }
     if(tracked) screen={...screen,tracked:true};
@@ -350,6 +358,17 @@
         const background = document.createElement('img');
         Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
+        if(screen.type==='info'){
+          // The exported banner includes the original buttons. Stretch a clean
+          // slice between the logo divider and the first button behind the new row.
+          const strip=document.createElement('div');
+          strip.className='info-strip';
+          rect(strip,[604,1344,1722,180]);
+          strip.style.backgroundImage='url("'+background.src+'")';
+          strip.style.backgroundSize=(256000/12)+'% '+(160000/180)+'%';
+          strip.style.backgroundPosition=(100*602/(2560-12))+'% '+(100*1344/(1600-180))+'%';
+          fragment.append(strip);
+        }
         if(introClips[screen.type]){
           const loop=document.createElement('video');
           Object.assign(loop,{className:'mural-loop',muted:true,playsInline:true,loop:true,autoplay:true});

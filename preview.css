@@ -12,7 +12,7 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .background { display: block; width: 100%; height: 100%; user-select: none; }
 .scan-camera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #101816; pointer-events: none; }
 .scan-camera ~ .background { position: absolute; inset: 0; pointer-events: none; }
-.camera-notice { position: absolute; z-index: 1; inset: 12% 18% auto; text-align: center; color: white; font: 500 clamp(11px, 1.5vw, 20px)/1.4 system-ui, sans-serif; pointer-events: none; }
+.camera-notice { position: absolute; z-index: 1; inset: 12% 18% auto; text-align: center; color: white; font-size:clamp(11px, 1.5vw, 20px);line-height:1.4; pointer-events: none; }
 .art-button { position: absolute; padding: 0; border: 0; border-radius: 999px; background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; outline: none; }
 .shape-card, .shape-rect { border-radius: 0; }
 .button-art { position: absolute; display: block; pointer-events: none; transition: filter 110ms ease-out, transform 110ms ease-out; }
@@ -23,17 +23,17 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 .art-button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 .art-button.is-pressed .button-art { filter: brightness(.82); transition-duration: 65ms; }
 .scale-button.is-pressed .button-art { filter: none; transform: translateY(2.4%) scale(.96); }
-.preview-status { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(90vw,650px); margin: 0; padding: 10px 16px; background: #03291ef2; color: white; border: 1px solid #ccf831; border-radius: 12px; font: 14px/1.4 system-ui,sans-serif; text-align: center; pointer-events: none; z-index: 10; }
+.preview-status { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); max-width: min(90vw,650px); margin: 0; padding: 10px 16px; background: #03291ef2; color: white; border: 1px solid #ccf831; border-radius: 12px; font-size:14px;line-height:1.4; text-align: center; pointer-events: none; z-index: 10; }
 @media (prefers-reduced-motion: reduce) { .button-art { transition-duration: 0ms !important; } }
 /* The supplied Silletera GLB is shown above the camera and beneath the original HUD. */
 .model-viewport { position:absolute;inset:0 0 22%;z-index:1;touch-action:none; }
 .model-viewport canvas { width:100%;height:100%;display:block; }
-.model-notice { position:absolute;bottom:1%;width:100%;text-align:center;color:white;font:14px sans-serif;pointer-events:none;text-shadow:0 1px 3px black;z-index:1; }
+.model-notice { position:absolute;bottom:1%;width:100%;text-align:center;color:white;font-size:14px;pointer-events:none;text-shadow:0 1px 3px black;z-index:1; }
 .scan-camera ~ .background { z-index:2; }
 .art-button { z-index:3; }
 .idle-preview {background:#101816;}
 .idle-preview .background {position:absolute;inset:0;z-index:2;pointer-events:none;}
-.scan-start {display:flex;align-items:center;justify-content:center;gap:.5em;background:#103225;color:white;border:clamp(1px,.13vw,2px) solid #cafa29;font:600 min(2vw,3.2vh) Arial,sans-serif;}
+.scan-start {display:flex;align-items:center;justify-content:center;gap:.5em;background:#103225;color:white;border:clamp(1px,.13vw,2px) solid #cafa29;font-size:min(2vw,3.2vh);}
 .scan-start::before {content:"";width:1em;height:1em;background:linear-gradient(currentColor,currentColor) center/72% 10% no-repeat;border:.12em solid currentColor;border-radius:20%;mask:conic-gradient(transparent 24deg,black 24deg 66deg,transparent 66deg 114deg,black 114deg 156deg,transparent 156deg 204deg,black 204deg 246deg,transparent 246deg 294deg,black 294deg 336deg,transparent 336deg),linear-gradient(black,black) center/74% 20% no-repeat;}
 .scan-start:hover,.scan-start.is-pressed {background:#225b38;}
 .portrait .scan-start {font-size:clamp(12px,2vw,14px);max-height:6%;}
@@ -41,7 +41,7 @@ body { display: grid; place-items: center; padding: env(safe-area-inset-top) env
 
 html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: transparent!important;}
 .surface-ar video,.surface-ar .camera-notice,.surface-ar .model-viewport {display:none;}
-.surface-tip,.surface-start {position:fixed;z-index:8;left:50%;top:20%;transform:translateX(-50%);background:#03291eef;color:white;font:600 clamp(13px,1.5vw,20px) system-ui;border:1px solid #ccf831;border-radius:2em;text-align:center;padding:.6em 1em;margin:0;width:max-content;max-width:90vw;}
+.surface-tip,.surface-start {position:fixed;z-index:8;left:50%;top:20%;transform:translateX(-50%);background:#03291eef;color:white;font-size:clamp(13px,1.5vw,20px);border:1px solid #ccf831;border-radius:2em;text-align:center;padding:.6em 1em;margin:0;width:max-content;max-width:90vw;}
 .surface-start {cursor:pointer;}
 
 .artboard.portrait {width:100%;height:100%;aspect-ratio:auto;overflow:hidden;}
@@ -90,7 +90,7 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait[data-kind=view] .caption span {font-size:min(5.4cqw,70cqh);}
 .portrait[data-kind=info] .slices div:nth-child(2) {filter:url(#clear-panel);}
 
-.portrait .caption,.scan-start,.camera-notice,.surface-start,.surface-tip,.model-notice,.preview-status {
+body,button,input,select,textarea {
   font-family:"Arvi Rounded","Arial Rounded MT Bold",system-ui,sans-serif;
   font-weight:700;
   font-synthesis:none;
@@ -106,7 +106,7 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
 .portrait.gallery-narrow[data-kind=info] .slices div:first-child::before,
 .portrait.gallery-narrow[data-kind=info] .slices div:first-child::after {
   position:absolute; bottom:3%; padding:.35em .8em; border-radius:2em;
-  background:#062519d9; color:white; font:700 clamp(11px,3vw,16px) "Arvi Rounded",sans-serif;
+  background:#062519d9; color:white; font-size:clamp(11px,3vw,16px);
 }
 .portrait.gallery-narrow[data-kind=info] .slices div:first-child::before {content:"Galería";left:4%;}
 .portrait.gallery-narrow[data-kind=info] .slices div:first-child::after {content:"1 / 3";right:4%;}

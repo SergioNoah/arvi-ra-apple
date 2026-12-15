@@ -190,7 +190,7 @@
         if(y<10) return [x,y,w,h];
         if(w===100){
           // Align both murals below the home control, preserving the full width.
-          if(introClips[current.type]===muralClip) return [50,33,100,46];
+          if(introClips[current.type]===muralClip) return [50,current.type==='welcome'?36:33,100,46];
           const height=100-(100-h)*introScale;
           return [50,height/2,100,height];
         }
@@ -269,7 +269,6 @@
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
-      if(introClips[current.type]===muralClip && index===0) cy=56-height/2;
       if(introClips[current.type] && index===0) fitMural(x,y,w,h,cy-height/2,height);
       Object.assign(pieces.children[index].style,{
         left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',

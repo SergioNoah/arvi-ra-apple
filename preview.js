@@ -141,6 +141,12 @@
       default: return [];
     }
   }
+  // The silent loop contains only rows 168–1064 of the 2560 × 1600 artwork.
+  function fitMural(x=0,y=0,w=2560,h=1600,top=0,height=100){
+    const video=app.querySelector('.mural-loop');
+    if(!video) return;
+    rect(video,[-100*x/w,top+height*(168-y)/h,256000/w,height*896/h],100,100);
+  }
   function arrange() {
     if (!current) return;
     const wide = app.clientWidth, tall = app.clientHeight;
@@ -149,6 +155,7 @@
     let pieces = app.querySelector('.slices');
     if (!layout) {
       pieces?.remove();
+      fitMural();
       for (const spec of current.buttons) {
         const button = app.querySelector('#'+spec.id);
         button.querySelector("img")?.style.removeProperty("clip-path");
@@ -237,6 +244,7 @@
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
+      if(current.type==='welcome' && index===0) fitMural(x,y,w,h,cy-height/2,height);
       Object.assign(pieces.children[index].style,{
         left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',
         backgroundSize:(256000/w)+'% '+(160000/h)+'%',
@@ -326,6 +334,15 @@
         const background = document.createElement('img');
         Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
+        if(screen.type==='welcome'){
+          const loop=document.createElement('video');
+          Object.assign(loop,{className:'mural-loop',muted:true,playsInline:true,loop:true,autoplay:true});
+          loop.setAttribute('aria-hidden','true');
+          loop.onplaying=()=>loop.style.opacity='1';
+          loop.onerror=()=>loop.remove();
+          loop.src='assets/mural-v2.mp4';
+          fragment.append(loop);
+        }
       }
       for (const spec of screen.buttons) {
         const button = document.createElement('button');
@@ -354,6 +371,8 @@
         if(!tracked || screen.type==='scan') cameraDenied=false;
       }
       modelLife?.abort();
+      const oldLoop=app.querySelector('.mural-loop');
+      if(oldLoop){oldLoop.pause();oldLoop.removeAttribute('src');oldLoop.load();}
       app.classList.toggle('idle-preview',preview); app.replaceChildren(fragment); current = screen; app.dataset.kind=screen.type; orient();
       if(surface && (surface.entity!==screen.entity || !['place','view','info'].includes(screen.type))){
         const old=surface; surface=null; old.close();

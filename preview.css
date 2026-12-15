@@ -95,3 +95,6 @@ html.surface-ar,html.surface-ar body,html.surface-ar .artboard {background: tran
   font-synthesis:none;
 }
 .caption b {font-weight:inherit;}
+
+.mural-loop {position:absolute;z-index:2;opacity:0;pointer-events:none;object-fit:fill;}
+.portrait[data-kind=welcome] .slices {z-index:1;}

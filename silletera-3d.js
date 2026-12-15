@@ -6,7 +6,7 @@ const characters = {
   silletera: { name: 'Silletera', file: 'silletera.glb' },
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb', distance: 2.16 },
-  aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb' },
+  aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=idle1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=4', distance: 2.16 }
 };
 const sources = new Map();
@@ -30,9 +30,10 @@ export async function mountCharacter(container, signal, entity) {
   notice.textContent = `Cargando ${name}…`;
   viewport.append(notice);
   container.append(viewport);
-  let renderer, controls, frame, resize;
+  let renderer, controls, frame, resize, mixer;
   const dispose = () => {
     cancelAnimationFrame(frame);
+    mixer?.stopAllAction();
     resize?.disconnect();
     controls?.dispose();
     renderer?.dispose();
@@ -44,7 +45,14 @@ export async function mountCharacter(container, signal, entity) {
     const gltf = await loadModel(file);
     if (signal.aborted) return;
     const scene = new THREE.Scene();
-    const model = gltf.scene.clone(true);
+    // Only one viewport is mounted at a time. Keep the skin bound to its original bones.
+    const model = gltf.animations.length ? gltf.scene : gltf.scene.clone(true);
+    const idle = gltf.animations.find(clip => clip.name === 'Idle');
+    if (idle) {
+      mixer = new THREE.AnimationMixer(model);
+      mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
+    }
+    let lastTime = performance.now();
     scene.add(model);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x38553e, 2.4));
     const key = new THREE.DirectionalLight(0xfff5e6, 2.7);
@@ -84,6 +92,9 @@ export async function mountCharacter(container, signal, entity) {
     const animate = () => {
       if (signal.aborted) return;
       controls.update();
+      const now = performance.now();
+      mixer?.update(Math.min((now - lastTime) / 1000, 0.1));
+      lastTime = now;
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };

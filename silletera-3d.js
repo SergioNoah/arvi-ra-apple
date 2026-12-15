@@ -6,7 +6,7 @@ const characters = {
   silletera: { name: 'Silletera', file: 'silletera.glb' },
   sietecueros: { name: 'Amarrabollo', file: 'amarrabollo.glb' },
   barranquero: { name: 'Barranquero', file: 'barranquero.glb', distance: 2.16 },
-  aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=idle1' },
+  aguapanela: { name: 'Aguapanela', file: 'aguapanela.glb?v=walk1' },
   olinguito: { name: 'Olinguito', file: 'olinguito.glb?v=4', distance: 2.16 }
 };
 const sources = new Map();
@@ -48,9 +48,25 @@ export async function mountCharacter(container, signal, entity) {
     // Only one viewport is mounted at a time. Keep the skin bound to its original bones.
     const model = gltf.animations.length ? gltf.scene : gltf.scene.clone(true);
     const idle = gltf.animations.find(clip => clip.name === 'Idle');
+    let follow = 0;
+    const root = model.getObjectByName('ROOT');
     if (idle) {
       mixer = new THREE.AnimationMixer(model);
-      mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
+      const rest = mixer.clipAction(idle).setLoop(THREE.LoopRepeat, Infinity).play();
+      const clip = gltf.animations.find(a => a.name === 'Caminata');
+      if (clip && container.dataset.screen === 's06') {
+        const walk = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1);
+        container.addEventListener('arvi:walk', event => {
+          event.preventDefault();
+          if (walk.isRunning()) return;
+          rest.stop();
+          lastTime = performance.now();
+          walk.reset().play();
+        }, {signal});
+        mixer.addEventListener('finished', event => {
+          if (event.action === walk) rest.reset().play();
+        });
+      }
     }
     let lastTime = performance.now();
     scene.add(model);
@@ -93,7 +109,14 @@ export async function mountCharacter(container, signal, entity) {
       if (signal.aborted) return;
       controls.update();
       const now = performance.now();
-      mixer?.update(Math.min((now - lastTime) / 1000, 0.1));
+      mixer?.update((now - lastTime) / 1000);
+      // Follow part of the forward movement while preserving the user's orbit.
+      if (root && mixer) {
+        const next = 0.78 * root.position.z;
+        camera.position.z += next - follow;
+        controls.target.z += next - follow;
+        follow = next;
+      }
       lastTime = now;
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);

@@ -98,6 +98,11 @@
     button.addEventListener('keyup', event => { if (event.key === key) { key = null; release(); } });
   }
   function activate(spec) {
+    if (current.id === 's06' && spec.media === 'aguapanela-animacion') {
+      if (!app.dispatchEvent(new CustomEvent('arvi:walk', {cancelable:true}))) return;
+      message('Espera a que cargue Aguapanela y vuelve a pulsar.');
+      return;
+    }
     app.dispatchEvent(new CustomEvent(`arvi:${spec.action}`,{bubbles:true,detail:{screen:current.id,entity:current.entity,button:spec.id,media:spec.media}}));
     if (spec.action === 'media') { message('Vista previa: este video o animación está pendiente de su archivo.'); return; }
     if (spec.action === 'gallery') { message('Vista previa: falta recibir las fotos 2 y 3 de esta galería.'); return; }
@@ -160,7 +165,7 @@
       if (screen.live3d) {
         modelLife = new AbortController();
         const signal = modelLife.signal;
-        import('./silletera-3d.js?v=14').then(module => {
+        import('./silletera-3d.js?v=15').then(module => {
           if (!signal.aborted) module.mountCharacter(app,signal,screen.entity);
         }).catch(()=>message('No se pudo cargar el visor 3D.'));
       }

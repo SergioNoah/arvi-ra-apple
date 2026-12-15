@@ -153,7 +153,7 @@
       let [x,y,w,h]=src;
       let [cx,cy,bw,bh]=box;
       if(current.type==='menu' && index>=2){
-        const card=layout.buttons[index-2].box;
+        const card=layout.buttons[index-1].box;
         cy=card[1]+Math.min(9,14.5*wide*224/(277*tall))+2;
       }
       const target=bw*wide/(bh*tall);

@@ -161,13 +161,104 @@
     const bottom=Math.max(0,100*(start+rows-y-h)/rows);
     video.style.clipPath='inset(0 0 '+bottom+'% 0)';
   }
+  let section=2;
+  function verticalDesign(pieces,W,H){
+    const kind=current.type, loop=app.querySelector('.mural-loop');
+    function layer(name,src){
+      let el=pieces.querySelector('.'+name);
+      if(!el){el=document.createElement('div');el.className=name;pieces.append(el);}
+      if(src) el.style.backgroundImage='url("assets/vertical/'+src+'")';
+      return el;
+    }
+    function box(el,x,y,w,h){
+      if(el) rect(el,[x-w/2,y-h/2,w,h],W,H);
+    }
+    if(loop)loop.style.clipPath="none";
+    const hit=id=>app.querySelector('#'+id);
+    if(kind==='home'){
+      const u=Math.min(W/390,H/844),top=(H-844*u)/2;
+      box(layer('cover','home.jpg'),W/2,H/2,390*u,844*u);
+      box(loop,W/2,top+255*u,390*u,510*u);
+      box(hit('comenzar'),W/2,top+737*u,238*u,67*u);
+      return;
+    }
+    const height={welcome:230,menu:404,place:234,scan:240,view:252,info:526}[kind];
+    const u=Math.min(W/390,H/(kind==='info'?1050:824));
+    const banner=layer('leaf',kind+'.png');
+    box(banner,W/2,H-height*u/2,390*u,height*u);
+    function slot(el,x,y,w,h){box(el,W/2+(x-195)*u,H-y*u,w*u,h*u);}
+    if(kind==='welcome'||kind==='menu'){
+      const welcome=kind==='welcome';
+      const span=Math.max(W*1.28,(H-u*(welcome?374:385))*2560/1042);
+      const left=(W-span)/2+(welcome?1-section:1)*(span*(welcome?.42:.447)-W/2);
+      const wall=layer('wall','wall.jpg');
+      box(wall,left+span/2,span*.3125,span,span*.625);
+      const floor=layer('floor','wall.jpg');
+      Object.assign(floor.style,{top:span*.45+'px',bottom:0,left:left+'px',width:span+'px'});
+      box(loop,left+span/2,span*616/2560,span,span*896/2560);
+      if(welcome){
+        slot(hit('comenzar'),195,77,296,54);
+        const nav=layer('tour','nav'+section+'.png');
+        slot(nav,195,293,390,122);
+        if(!nav.children.length){
+          for(const dir of [-1,1]){
+            const btn=document.createElement('button');
+            btn.type='button';btn.setAttribute('aria-label',dir<0?'Sección anterior':'Sección siguiente');
+            btn.onclick=()=>{section=(section+dir+3)%3;arrange();};
+            nav.append(btn);
+          }
+        }
+      }else{
+        layoutCards();
+      }
+      function layoutCards(){
+        portraitLayouts.menu.buttons.slice(1).forEach(({id},i)=>{
+          const x=[85,195,305,140,250][i], y=i<3?254:123;
+          slot(hit(id),x,y,96,77);
+          slot(pieces.children[i+2],x,y-59,109,21);
+        });
+      }
+      return;
+    }
+    if(kind==='info'){
+      const photoH=H-515*u, photoW=Math.min(W*.99,photoH*1090/850);
+      box(pieces.children[0],W/2,photoH/2,photoW,photoH);
+      const textWidth=Math.min(W*.84,399*u);
+      banner.style.width=Math.min(W,490*u)+'px';
+      banner.style.left=(W-Math.min(W,490*u))/2+'px';
+      box(pieces.children[1],W/2,H-284*u,textWidth,textWidth*936/1090);
+      slot(hit('volver3d'),116,78,151,48);
+      slot(hit('explorar'),274,78,151,48);
+      for(const dir of [-1,1])box(hit(dir<0?'anterior':'siguiente'),W/2+dir*photoW*.435,photoH/2,photoW*.1,photoH*.18);
+      return;
+    }
+    app.style.setProperty('--hud-bottom',(height-10)*u+'px');
+    slot(pieces.children[0],229,height-64,174,64);
+    if(kind==='view'){
+      slot(hit('animacion'),195,133,307,49);
+      slot(hit('conocer'),116,75,149,46);
+      slot(hit('explorar'),274,75,149,46);
+    }else if(kind==='place'){
+      slot(hit('ubicar'),130,83,183,55);
+      slot(hit('volver'),291,83,119,55);
+    }else{
+      slot(hit('explorar'),195,85,218,56);
+      slot(hit('buscando'),195,282,230,44);
+    }
+  }
   function arrange() {
     if (!current) return;
     const wide = app.clientWidth, tall = app.clientHeight;
     const layout = app.classList.contains('portrait') && portraitLayouts[current.type];
     const artwork = app.querySelector('.background');
+    const movie=app.querySelector('.mural-loop');
+    if(movie && current.type==='home'){
+      const src=layout?'assets/portada-vertical.mp4':introClips.home.src;
+      if(movie.getAttribute('src')!==src){movie.style.opacity='0';movie.src=src;}
+    }
     let pieces = app.querySelector('.slices');
     if (!layout) {
+      if(movie && pieces)app.insertBefore(movie,pieces);
       pieces?.remove();
       fitMural();
       for (const spec of current.buttons) {
@@ -184,18 +275,7 @@
     app.classList.toggle('gallery-narrow',narrow);
     const compact=['place','view','scan'].includes(current.type);
     const scale=compact ? Math.min(0.8,Math.max(0.5,320/wide)) : 1;
-    const introScale={home:0.75,welcome:0.72,menu:0.7}[current.type];
     function fitBox([x,y,w,h]){
-      if(introScale){
-        if(y<10) return [x,y,w,h];
-        if(w===100){
-          // Align both murals below the home control, preserving the full width.
-          if(introClips[current.type]===muralClip) return [50,current.type==='welcome'?36:33,100,46];
-          const height=100-(100-h)*introScale;
-          return [50,height/2,100,height];
-        }
-        return [50+(x-50)*introScale,100-(100-y)*introScale,w*introScale,h*introScale];
-      }
       const edge=y<10 ? 0 : y>60 ? 100 : y;
       const anchor=y<10 ? (x<50 ? 0 : 100) : 50;
       return [anchor+(x-anchor)*scale,edge+(y-edge)*scale,w*scale,h*scale];
@@ -241,11 +321,7 @@
     layout.parts.forEach(({src,box,cover},index)=>{
       let [x,y,w,h]=src;
       let [cx,cy,bw,bh]=fitBox(box);
-      if(current.type==='menu' && index>=2){
-        const card=fitBox(layout.buttons[index-1].box);
-        bw=Math.min(22,bw*Math.max(1,520/wide));
-        cy=card[1]+Math.min(card[3]/2,card[2]/2*wide*224/(277*tall))+2*introScale;
-      }
+      if(introClips[current.type]) return;
       const tile=pieces.children[index];
       if(tile.className){
         rect(tile,[cx-bw/2,cy-bh/2,bw,bh],100,100);
@@ -269,13 +345,15 @@
       }
       const width=cover?bw:Math.min(bw,bh*tall*ratio/wide);
       const height=cover?bh:Math.min(bh,bw*wide/ratio/tall);
-      if(introClips[current.type] && index===0) fitMural(x,y,w,h,cy-height/2,height);
+
       Object.assign(pieces.children[index].style,{
         left:(cx-width/2)+'%',top:(cy-height/2)+'%',width:width+'%',height:height+'%',
         backgroundSize:(256000/w)+'% '+(160000/h)+'%',
         backgroundPosition:(100*x/(2560-w)||0)+'% '+(100*y/(1600-h)||0)+'%'
       });
     });
+    if(movie && movie.parentNode!==pieces)pieces.append(movie);
+    verticalDesign(pieces,wide,tall);
     for(const {id,box} of layout.buttons){
       let [cx,cy,w,h]=fitBox(box);
       if(gallery && !narrow && (id==='anterior'||id==='siguiente')){
@@ -284,12 +362,12 @@
       }
       const button=app.querySelector('#'+id);
       if(!button) continue;
-      rect(button,[cx-w/2,cy-h/2,w,h],100,100);
+      if(box[1]<10 || id==='reconocer') rect(button,[cx-w/2,cy-h/2,w,h],100,100);
       // Clip the outer corners of the supplied pill artwork after object-fit.
       const img=button.querySelector('img');
       if(img && button.classList.contains('shape-pill')){
         const [, ,aw,ah]=current.buttons.find(b=>b.id===id).visualBounds;
-        const width=w*wide/100,height=h*tall/100;
+        const width=button.clientWidth,height=button.clientHeight;
         const fit=Math.min(width/aw,height/ah);
         img.style.clipPath='inset('+Math.max(0,(height-ah*fit)/2)+'px '+Math.max(0,(width-aw*fit)/2)+'px round 999px)';
       }
@@ -423,7 +501,7 @@
       modelLife?.abort();
       const oldLoop=app.querySelector('.mural-loop');
       if(oldLoop){oldLoop.pause();oldLoop.removeAttribute('src');oldLoop.load();}
-      app.classList.toggle('idle-preview',preview); app.replaceChildren(fragment); current = screen; app.dataset.kind=screen.type; orient();
+      app.classList.toggle('idle-preview',preview); app.replaceChildren(fragment); current = screen; if(screen.type==="welcome")section=2; app.dataset.kind=screen.type; orient();
       if(surface && (surface.entity!==screen.entity || !['place','view','info'].includes(screen.type))){
         const old=surface; surface=null; old.close();
       }

@@ -187,6 +187,7 @@
       const curves=layer('cover-curves',compact?'curves.png':null);
       curves.hidden=!compact;
       const title=layer('cover-title','../title-vertical.png');
+      title.innerHTML='<span>ARVÍ <b>RA</b></span>';
       title.setAttribute('aria-label','Arví RA');
       title.setAttribute('role','img');
       if(compact){
@@ -472,10 +473,10 @@
         Object.assign(background,{className:'background',alt:screen.title,src:asset(screen.overlay || screen.background),draggable:false});
         fragment.append(background);
         if(screen.type==='home'){
-          const title=new Image();
+          const title=document.createElement('div');
           title.className='cover-title-wide';
-          title.alt='Arví RA';
-          title.src='assets/title-wide.png';
+          title.innerHTML='<span>ARVÍ <b>RA</b></span>';
+          title.style.backgroundImage='url(assets/title-wide.png)';
           rect(title,[91,578,792,196]);
           fragment.append(title);
         }

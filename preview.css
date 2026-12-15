@@ -135,4 +135,15 @@ body,button,input,select,textarea {
 
 .cover-title-wide {position:absolute;pointer-events:none;}
 .portrait .cover-title-wide {display:none;}
-.portrait .slices .cover-title {z-index:5;background-size:100% 100%;}
+.portrait .slices .cover-title {z-index:5;}
+.cover-title-wide,.portrait .slices .cover-title {
+  container-type:inline-size;
+  background-size:100% 5500%;
+  background-position:center bottom;
+  pointer-events:none;
+}
+.cover-title-wide span,.portrait .slices .cover-title span {
+  position:absolute; inset:0; display:grid; grid-auto-flow:column; place-content:center;
+  color:white; font:700 21.5cqw/1 "Arvi Rounded",sans-serif; gap:5cqw;
+}
+.cover-title-wide b,.portrait .slices .cover-title b {font-weight:inherit;color:#cefa30;}

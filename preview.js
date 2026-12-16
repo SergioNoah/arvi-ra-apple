@@ -41,6 +41,7 @@
     icon.src=asset('buttons/camera-reticle');
     icon.alt='Ver en RA';
     link.append(icon);
+    if(walkTest(entity)) link.addEventListener('click',()=>{status.hidden=true;});
     rect(link,spec.bounds);
     return link;
   }
@@ -132,10 +133,10 @@
       notice.hidden = false;
     }
   }
-  function message(text) {
+  function message(text, persistent=false) {
     clearTimeout(statusTimer);
     status.textContent = text; status.hidden = false;
-    statusTimer = setTimeout(() => { status.hidden = true; }, 4200);
+    if(!persistent) statusTimer = setTimeout(() => { status.hidden = true; }, 4200);
   }
   function rect(element, bounds, width = flow.width, height = flow.height) {
     const [x,y,w,h] = bounds;
@@ -593,7 +594,7 @@
       status.hidden = true;
       if(screen.type==='view' && walkTest(screen.entity)){
         message(automatic ? 'Pulsa «Ver en RA» y apunta al piso. La araña caminará sola después de 6 segundos de reposo.'
-          : 'Pulsa «Ver en RA» y apunta al piso. En RA, toca la araña para verla caminar.');
+          : 'Pulsa «Ver en RA» y apunta al piso. En RA, toca la araña para verla caminar.',true);
       }
       if (push) history.pushState({screen:id,tracked:!!tracked},'',`#${id}`);
       for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});

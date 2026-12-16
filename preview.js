@@ -19,7 +19,32 @@
   let cameraRequest = 0;
   let modelLife, surface, starting=false;
   const viewer=()=>import('./silletera-3d.js?v=28');
+  // iPadOS may send a desktop Safari user agent. Ask WebKit about AR links separately.
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform) && navigator.maxTouchPoints>1);
+  const quickLook = appleMobile && document.createElement('a').relList.supports?.('ar');
+  function appleLink(entity,spec){
+    const link=document.createElement('a');
+    link.id=spec.id;
+    link.className='art-button apple-ar';
+    link.rel='ar';
+    link.href='assets/apple/'+(entity==='sietecueros'?'amarrabollo':entity)+'.usdz';
+    link.setAttribute('aria-label','Ver en RA con el visor de Apple');
+    // WebKit requires a single image child and a genuine tap on the link.
+    const icon=new Image();
+    icon.src=asset('buttons/camera-reticle');
+    icon.alt='Ver en RA';
+    link.append(icon);
+    rect(link,spec.bounds);
+    return link;
+  }
   async function selectCharacter(place){
+    if(appleMobile){
+      await show(forEntity(place.entity,'view').id,true);
+      message(quickLook ? 'Toca «Ver en RA» y apunta al piso o a una mesa. Cierra el visor para volver a las animaciones.' :
+        'Vista 3D. Abre este enlace en Safari en un iPhone o iPad compatible para usar la realidad aumentada.');
+      return;
+    }
     const menu=current;
     const token=version;
     starting=true;
@@ -502,6 +527,10 @@
         }
       }
       for (const spec of screen.buttons) {
+        if(appleMobile && screen.type==='view' && spec.id==='reubicar'){
+          if(quickLook) fragment.append(appleLink(screen.entity,spec));
+          continue;
+        }
         const button = document.createElement('button');
         Object.assign(button,{type:'button',id:spec.id,className:`art-button ${spec.animateScale ? 'scale-button' : ''} shape-${spec.shape}`});
         button.setAttribute('aria-label',spec.label);

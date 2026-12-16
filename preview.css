@@ -147,3 +147,14 @@ body,button,input,select,textarea {
   color:white; font:700 21.5cqw/1 "Arvi Rounded",sans-serif; gap:5cqw;
 }
 .cover-title-wide b,.portrait .slices .cover-title b {font-weight:inherit;color:#cefa30;}
+
+.apple-ar {
+  display:flex; align-items:center; justify-content:center; gap:.45em;
+  color:white; background:#103225; border:2px solid #cefa30;
+  text-decoration:none; font:inherit; font-size:min(1.85vw,2.96vh);
+}
+.apple-ar img {width:1.2em; height:1em; object-fit:contain;}
+.apple-ar::after {content:"Ver en RA";}
+.portrait .apple-ar {font-size:clamp(14px,3.3vw,20px);max-height:6%;}
+#app:has(.apple-ar) + .preview-status {top:11%;width:max-content;max-width:86vw;font-family:"Arvi Rounded",sans-serif;}
+.apple-ar {font-family:"Arvi Rounded",sans-serif;}

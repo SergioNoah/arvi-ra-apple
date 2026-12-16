@@ -23,14 +23,18 @@
   const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (/Macintosh|MacIntel/.test(navigator.userAgent+' '+navigator.platform) && navigator.maxTouchPoints>1);
   const quickLook = appleMobile && document.createElement('a').relList.supports?.('ar');
+  const trial=new URLSearchParams(location.search).get('prueba');
+  const automatic=trial==='automatica';
   const walkTest=entity=>quickLook && entity==='aguapanela' &&
-    new URLSearchParams(location.search).get('prueba')==='caminata';
+    (automatic || trial==='caminata' || trial==='toque2');
   function appleLink(entity,spec){
     const link=document.createElement('a');
     link.id=spec.id;
     link.className='art-button apple-ar';
     link.rel='ar';
-    link.href=walkTest(entity)?'assets/apple/aguapanela-tap.usdz':'assets/apple/'+(entity==='sietecueros'?'amarrabollo':entity)+'.usdz';
+    const model=walkTest(entity) ? (automatic?'aguapanela-auto':'aguapanela-touch2')
+      : (entity==='sietecueros'?'amarrabollo':entity);
+    link.href='assets/apple/'+model+'.usdz';
     link.setAttribute('aria-label','Ver en RA con el visor de Apple');
     // WebKit requires a single image child and a genuine tap on the link.
     const icon=new Image();
@@ -588,7 +592,8 @@
       document.title = `Arví RA · ${screen.title}`;
       status.hidden = true;
       if(screen.type==='view' && walkTest(screen.entity)){
-        message('Pulsa «Ver en RA» y apunta al piso. En RA, toca la araña para verla caminar.');
+        message(automatic ? 'Pulsa «Ver en RA» y apunta al piso. La araña caminará sola después de 6 segundos de reposo.'
+          : 'Pulsa «Ver en RA» y apunta al piso. En RA, toca la araña para verla caminar.');
       }
       if (push) history.pushState({screen:id,tracked:!!tracked},'',`#${id}`);
       for (const target of new Set(screen.buttons.map(b=>b.target).filter(Boolean))) preload(screens.get(target).background).catch(()=>{});

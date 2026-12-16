@@ -512,6 +512,11 @@
           title.style.backgroundImage='url(assets/title-wide.png)';
           rect(title,[91,578,792,196]);
           fragment.append(title);
+          const credits=document.createElement('a');
+          credits.className='credits-link';
+          credits.href='credits.html';
+          credits.textContent='Créditos y fuentes';
+          fragment.append(credits);
         }
         if(screen.type==='info'){
           // The exported banner includes the original buttons. Stretch a clean

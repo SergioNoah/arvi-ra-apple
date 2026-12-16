@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arví RA · Créditos y fuentes</title>
+<style>
+@font-face{font-family:Arvi;src:url(assets/ArialRoundedMTBold.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#002a1b;color:white;font:15px Arvi,Arial,sans-serif}button,a{font:inherit;color:inherit;cursor:pointer}button{background:#042d20;border:1.5px solid #cefa30;border-radius:40px;padding:9px 16px}
+main{background:linear-gradient(#00241644,#002416b0),url(assets/vertical/wall.jpg) center/cover fixed;padding:clamp(10px,3vw,30px);min-height:100dvh;display:grid;place-items:center}[hidden]{display:none}
+article{width:min(100%,810px);background:#032e20;border:1.5px solid #bde52d;border-radius:26px;overflow:hidden;box-shadow:0 6px 26px #00190980}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 5% 0}header img{width:83px;height:60px;object-fit:contain}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,5vw,36px);letter-spacing:-.7px;margin:12px 5% 18px;color:#cefa30}
+nav{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 4%;background:#0a422d;text-align:center}nav button{padding:0;width:40px;height:40px;font:26px Arial;flex:none}
+h2{font-size:20px}small{font-size:12px;color:#c2dfcb}section{padding:0 5%}.row{display:grid;grid-template-columns:34% 1fr;gap:5%;padding:18px 0;align-items:center}.row+.row{border-top:1px solid #39604e}.row img{display:block;width:100%;max-height:146px;object-fit:contain}
+p{font-size:clamp(14px,2vw,19px);line-height:1.2}aside{color:#cfe6da;font-size:clamp(12px,1.7vw,15px);margin:5px 0 9px;line-height:1.3}a{display:inline-block;color:#cefa30;text-decoration:underline;text-underline-offset:3px;font-size:clamp(12px,1.5vw,15px);padding:6px 0;margin-right:12px}footer{display:flex;justify-content:center;gap:9px;padding:0 0 18px}footer button{padding:0;width:10px;height:10px}footer button.active{background:#cefa30}
+@media(min-width:700px){section{display:flex;gap:4%}.row{display:block;flex:1}.row+.row{border:0}.row img{height:140px;margin-bottom:16px}}
+</style>
+
+<main><article><header><button id="back">‹ Ir al inicio</button><img src="assets/logo-arvi.png" alt="Parque Arví"></header>
+<h1>Créditos y fuentes</h1><nav><button aria-label="Anterior">‹</button><div aria-live="polite"><h2></h2><small></small></div><button aria-label="Siguiente">›</button></nav><section></section><footer></footer></article></main>
+<script>
+const f='https://www.flickr.com/photos/',w='https://commons.wikimedia.org/wiki/File:',i='https://www.inaturalist.org/photos/',s='Sebastian Serna Muñoz',r='Rubí Flórez',nd='BY-NC-ND 2.0',nc='BY-NC 4.0',t='Aguapanela Dwarf Tarantula (Aguapanela arvi) in Colombia';
+const groups=[
+['silletera','Silleteros','Santa Elena',[
+['Juventud silletera',r,nd,f+'rubilina/4880689991/'],
+['La felicidad del silletero',r,nd,f+'rubilina/4884156078/'],
+['#MiCasaEstáDeFeria','Andrés Henao / MDE Ciudad Inteligente','BY-NC-SA 2.0',f+'medellin_digital/9424223278/']]],
+['aguapanela','Aguapanela arvi','Tarántula',[[t,s,'BY 4.0',w+'Aguapanela_arvi_22814334.jpg'],[t,s,'BY 4.0',w+'Aguapanela_arvi_22824674.jpg'],['Aguapanela arvi',s,'BY 4.0',i+25099996]]],
+['sietecueros','Amarrabollo','Meriania nobilis',[['Meriania nobilis (10040859266)','Dick Culbert','BY 2.0',f+'92252798@N07/10040859266/'],...[4160059671,4160062115].map(id=>['Meriania nobilis','Quimbaya',nd,f+'quimbaya/'+id+'/'])]],
+['barranquero','Barranquero','Momotus aequatorialis',[
+['Momoto serrano con su desayuno (Momotus aequatorialis)','Juan Camilo Losada Arias','BY-SA 4.0',w+'Barranuero_Momotus_aequatorialis_2019-04-16.jpg'],
+['Andean Motmot (Momotus aequatoriales)','Julian Londono','BY-SA 2.0',w+'Momotus_aequatoriales_-_head.jpg'],
+['Momotus aequatorialis (Barranquero coronado - Andean motmot)','Alejandro Bayer Tamayo','BY-SA 2.0',w+'Momotus_aequatorialis_(Barranquero_coronado_-_Andean_motmot)._(43925369220).jpg']]],
+['olinguito','Olinguito','Bassaricyon neblina',['Dany Sloan','Bioconservancy','Jaro Schacht'].map((name,k)=>['Olinguito (Bassaricyon neblina)',name,nc,i+[164807945,304272085,420210352][k]])]];
+let n=0;const q=x=>document.querySelector(x);
+function show(k){
+ n=(k+5)%5;let [key,title,sub,photos]=groups[n];q('h2').textContent=title;q('small').textContent=sub;
+ q('section').innerHTML=photos.map(([caption,author,cc,url],j)=>`<div class="row"><img src="assets/gallery/${key}${j+1}.jpg" alt="Foto ${j+1}"><div><p>${caption}</p><aside>${author}</aside><a target="_blank" rel="noopener" href="${url}">${url.startsWith(f)?'Flickr':url.startsWith(w)?'Wikimedia':'iNaturalist'} ↗</a><a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/${cc.toLowerCase().replace(' ','/')}/deed.es">CC ${cc}</a></div></div>`).join('');
+ q('footer').innerHTML=groups.map((g,j)=>`<button aria-label="${g[1]}" class="${j===n?'active':''}" onclick="show(${j})"></button>`).join('');
+}
+show(0);
+q('#back').onclick=()=>location.replace('./index.html');
+q('nav button').onclick=()=>show(n-1);q('nav button:last-child').onclick=()=>show(n+1);
+</script></html>
+

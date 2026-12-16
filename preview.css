@@ -166,3 +166,10 @@ body,button,input,select,textarea {
 .photos button{border:1px solid #cefa30;background:#075439;color:white;border-radius:100%;width:clamp(32px,5vmin,52px);aspect-ratio:1;font:700 clamp(24px,4vmin,40px)/.8 Arial;cursor:pointer;padding:0 0 .12em}
 .portrait .photos{left:1%;width:98%;top:0;height:var(--photos-height);padding:6.8dvh 1.5% 1%}
 .portrait .photos button{width:44px}
+
+.credits-link{position:absolute;z-index:6;left:6%;width:26%;top:73%;height:5%;display:grid;place-items:center;color:white;font:700 clamp(11px,min(1.45vw,2.32dvh),24px) "Arvi Rounded",sans-serif;text-underline-offset:3px}
+.portrait .credits-link{top:auto;bottom:0;height:min(6.5vw,3.2dvh);left:25%;width:50%;font-size:clamp(11px,1.6dvh,16px)}
+.artboard:not(.portrait)[data-kind=home] .mural-loop{
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 5%);
+  mask-image:linear-gradient(to right,transparent,#000 5%);
+}

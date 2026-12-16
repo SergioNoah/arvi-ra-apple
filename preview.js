@@ -276,7 +276,7 @@
     }
     if(kind==='info'){
       const photoH=H-515*u, photoW=Math.min(W*.99,photoH*1090/850);
-      box(pieces.children[0],W/2,photoH/2,photoW,photoH);
+      app.style.setProperty('--photos-height',photoH+'px');
       const textWidth=Math.min(W*.84,399*u);
       banner.style.width=Math.min(W,490*u)+'px';
       banner.style.left=(W-Math.min(W,490*u))/2+'px';
@@ -460,7 +460,7 @@
     }
     app.dispatchEvent(new CustomEvent(`arvi:${spec.action}`,{bubbles:true,detail:{screen:current.id,entity:current.entity,button:spec.id,media:spec.media}}));
     if (spec.action === 'media') { message('Vista previa: este video o animación está pendiente de su archivo.'); return; }
-    if (spec.action === 'gallery') { message('Vista previa: falta recibir las fotos 2 y 3 de esta galería.'); return; }
+    if (spec.action === 'gallery') return;
     if (!spec.target || navigating) return;
     navigating = true;
     setTimeout(() => show(spec.target,true),100);
@@ -523,6 +523,20 @@
           strip.style.backgroundSize=(256000/12)+'% '+(160000/180)+'%';
           strip.style.backgroundPosition=(100*602/(2560-12))+'% '+(100*1344/(1600-180))+'%';
           fragment.append(strip);
+          const gallery=document.createElement('section');
+          gallery.className='photos';
+          gallery.innerHTML='<img alt=""><nav><button type="button" aria-label="Foto anterior">‹</button><span aria-live="polite"></span><button type="button" aria-label="Foto siguiente">›</button></nav>';
+          let number=1;
+          function showPhoto(step){
+            number=(number+step+2)%3+1;
+            const img=gallery.querySelector('img');
+            img.src='assets/gallery/'+screen.entity+number+'.jpg';
+            img.alt=(screen.entity==='sietecueros'?'Amarrabollo':screen.entity)+' · '+number;
+            gallery.querySelector('span').textContent=number+' / 3';
+          }
+          gallery.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>showPhoto(i?1:-1));
+          showPhoto(0);
+          fragment.append(gallery);
         }
         if(introClips[screen.type]){
           const loop=document.createElement('video');

@@ -158,3 +158,11 @@ body,button,input,select,textarea {
 .portrait .apple-ar {font-size:clamp(14px,3.3vw,20px);max-height:6%;}
 #app:has(.apple-ar) + .preview-status {top:11%;width:max-content;max-width:86vw;font-family:"Arvi Rounded",sans-serif;}
 .apple-ar {font-family:"Arvi Rounded",sans-serif;}
+
+.artboard[data-kind=info] :is(#anterior,#siguiente),.portrait[data-kind=info] .slices>div:first-child{display:none}
+.photos{position:absolute;left:49.9%;top:20%;width:44.4%;height:57%;background:#042d20;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:1%;border:2px solid #cefa30;border-radius:3vmin;z-index:3}
+.photos img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;display:block}
+.photos nav{display:flex;justify-content:center;align-items:center;gap:10%;padding-top:1%;color:white;font:700 clamp(12px,2vmin,22px) "Arvi Rounded",sans-serif}
+.photos button{border:1px solid #cefa30;background:#075439;color:white;border-radius:100%;width:clamp(32px,5vmin,52px);aspect-ratio:1;font:700 clamp(24px,4vmin,40px)/.8 Arial;cursor:pointer;padding:0 0 .12em}
+.portrait .photos{left:1%;width:98%;top:0;height:var(--photos-height);padding:6.8dvh 1.5% 1%}
+.portrait .photos button{width:44px}

@@ -516,7 +516,7 @@
           credits.className='credits-link';
           credits.href='credits.html';
           credits.textContent='Créditos y fuentes';
-          fragment.append(credits);
+          // fragment.append(credits);
         }
         if(screen.type==='info'){
           // The exported banner includes the original buttons. Stretch a clean
@@ -531,13 +531,15 @@
           const gallery=document.createElement('section');
           gallery.className='photos';
           gallery.innerHTML='<img alt=""><nav><button type="button" aria-label="Foto anterior">‹</button><span aria-live="polite"></span><button type="button" aria-label="Foto siguiente">›</button></nav>';
+          const count={aguapanela:7,sietecueros:2,barranquero:4,olinguito:1,silletera:6}[screen.entity];
+          if(count===1) gallery.querySelector('nav').style.display='none';
           let number=1;
           function showPhoto(step){
-            number=(number+step+2)%3+1;
+            number=(number+step+count-1)%count+1;
             const img=gallery.querySelector('img');
-            img.src='assets/gallery/'+screen.entity+number+'.jpg';
+            img.src='assets/gallery/'+screen.entity+number+'.jpg?v=14';
             img.alt=(screen.entity==='sietecueros'?'Amarrabollo':screen.entity)+' · '+number;
-            gallery.querySelector('span').textContent=number+' / 3';
+            gallery.querySelector('span').textContent=number+' / '+count;
           }
           gallery.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>showPhoto(i?1:-1));
           showPhoto(0);
